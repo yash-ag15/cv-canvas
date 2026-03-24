@@ -61,7 +61,7 @@ const LatexEditor = ({ defaultValue, label }: LatexEditorProps) => {
             className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground"
           >
             {copied ? (
-              <Check className="w-3 h-3 mr-1 text-green-500" />
+              <Check className="w-3 h-3 mr-1 text-primary" />
             ) : (
               <Copy className="w-3 h-3 mr-1" />
             )}
