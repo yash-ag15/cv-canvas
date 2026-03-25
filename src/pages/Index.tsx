@@ -1,6 +1,7 @@
-import { useState, useCallback, useRef } from "react";
-import { FileText, Files, Sparkles, Printer } from "lucide-react";
+import { useState, useCallback, useRef, useEffect } from "react";
+import { FileText, Files, Sparkles, Printer, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { toast } from "sonner";
 import CVForm from "@/components/CVForm";
 import CVPreview, {
@@ -18,15 +19,51 @@ const tabs = [
   { id: "2page" as const, label: "2 Page CV", icon: Files },
 ];
 
+const STORAGE_KEYS = { "1page": "cv_one_page_data", "2page": "cv_two_page_data" } as const;
+
+function loadFromStorage<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 const Index = () => {
   const [activeTab, setActiveTab] = useState<"1page" | "2page">("1page");
-  const [onePageData, setOnePageData] = useState<CVData>(defaultOnePageData);
-  const [twoPageData, setTwoPageData] = useState<CVData>(defaultTwoPageData);
+  const [onePageData, setOnePageData] = useState<CVData>(() =>
+    loadFromStorage(STORAGE_KEYS["1page"], defaultOnePageData)
+  );
+  const [twoPageData, setTwoPageData] = useState<CVData>(() =>
+    loadFromStorage(STORAGE_KEYS["2page"], defaultTwoPageData)
+  );
   const printRef = useRef<HTMLDivElement>(null);
+
+  // Persist on every change
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEYS["1page"], JSON.stringify(onePageData));
+  }, [onePageData]);
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEYS["2page"], JSON.stringify(twoPageData));
+  }, [twoPageData]);
 
   const currentData = activeTab === "1page" ? onePageData : twoPageData;
   const setCurrentData =
     activeTab === "1page" ? setOnePageData : setTwoPageData;
+
+  const handleClear = useCallback(() => {
+    if (!window.confirm("Clear all data for this CV? This cannot be undone.")) return;
+    if (activeTab === "1page") {
+      setOnePageData(defaultOnePageData);
+      localStorage.removeItem(STORAGE_KEYS["1page"]);
+    } else {
+      setTwoPageData(defaultTwoPageData);
+      localStorage.removeItem(STORAGE_KEYS["2page"]);
+    }
+    toast.success("CV data cleared.");
+  }, [activeTab]);
 
   const handlePrint = useCallback(() => {
     if (!printRef.current) return;
@@ -99,21 +136,42 @@ const Index = () => {
 
       {/* Tabs */}
       <div className="max-w-[1400px] mx-auto px-4">
-        <div className="flex gap-1 mb-4 border-b border-border">
-          {tabs.map((tab) => {
-            const Icon = tab.icon;
-            const isActive = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`section-tab flex items-center gap-2 ${isActive ? "section-tab-active" : "section-tab-inactive"}`}
-              >
-                <Icon className="w-4 h-4" />
-                {tab.label}
-              </button>
-            );
-          })}
+        <div className="flex items-center justify-between mb-4 border-b border-border">
+          <div className="flex gap-1">
+            {tabs.map((tab) => {
+              const Icon = tab.icon;
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`section-tab flex items-center gap-2 ${isActive ? "section-tab-active" : "section-tab-inactive"}`}
+                >
+                  <Icon className="w-4 h-4" />
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+          <div className="flex items-center gap-2 mb-1">
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button onClick={handleClear} size="sm" variant="outline" className="gap-1.5 text-muted-foreground">
+                    <Trash2 className="w-3.5 h-3.5" />
+                    Clear
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent side="bottom" className="max-w-[220px] text-center">
+                  Deletes all your filled-in details for this CV — including anything you've saved. Can't be undone.
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+            <Button onClick={handlePrint} size="sm" className="gap-1.5">
+              <Printer className="w-3.5 h-3.5" />
+              Download PDF
+            </Button>
+          </div>
         </div>
       </div>
 
@@ -139,20 +197,8 @@ const Index = () => {
 
           {/* RIGHT: Preview */}
           <div className="rounded-xl border border-border overflow-hidden shadow-sm">
-            {/* Toolbar */}
-            <div className="flex items-center justify-between px-4 py-2 bg-muted border-b border-border">
+            <div className="px-4 py-2 bg-muted border-b border-border">
               <span className="text-xs font-mono text-muted-foreground">CV Preview</span>
-              <div className="flex items-center gap-1">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={handlePrint}
-                  className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground"
-                >
-                  <Printer className="w-3 h-3 mr-1" />
-                  PDF
-                </Button>
-              </div>
             </div>
 
             <div className="h-[82vh] overflow-y-auto">
