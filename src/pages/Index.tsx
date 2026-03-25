@@ -1,8 +1,9 @@
 import { useState, useMemo, useCallback } from "react";
-import { Copy, Check, Download, FileText, Files, Sparkles } from "lucide-react";
+import { Copy, Check, Download, FileText, Files, Sparkles, Code, Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import CVForm from "@/components/CVForm";
+import CVPreview from "@/components/CVPreview";
 import { defaultOnePageData, defaultTwoPageData, type CVData } from "@/data/cvTypes";
 import { generateOnePageLatex, generateTwoPageLatex } from "@/data/latexGenerator";
 
