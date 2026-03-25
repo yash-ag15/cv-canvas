@@ -112,7 +112,7 @@ export const defaultOnePageData: CVData = {
   projects: [
     {
       title: "Data Analytics Project",
-      date: "Jan 2025",
+      date: "Jan 2025 - Present",
       points: [
         "Built an end-to-end data pipeline using cloud technologies.",
         "Processed real-world datasets and visualized insights.",
