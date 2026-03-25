@@ -1,8 +1,9 @@
 import { useState, useMemo, useCallback } from "react";
-import { Copy, Check, Download, FileText, Files, Sparkles } from "lucide-react";
+import { Copy, Check, Download, FileText, Files, Sparkles, Code, Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import CVForm from "@/components/CVForm";
+import CVPreview from "@/components/CVPreview";
 import { defaultOnePageData, defaultTwoPageData, type CVData } from "@/data/cvTypes";
 import { generateOnePageLatex, generateTwoPageLatex } from "@/data/latexGenerator";
 
@@ -16,6 +17,7 @@ const Index = () => {
   const [onePageData, setOnePageData] = useState<CVData>(defaultOnePageData);
   const [twoPageData, setTwoPageData] = useState<CVData>(defaultTwoPageData);
   const [copied, setCopied] = useState(false);
+  const [rightView, setRightView] = useState<"code" | "preview">("preview");
 
   const currentData = activeTab === "1page" ? onePageData : twoPageData;
   const setCurrentData = activeTab === "1page" ? setOnePageData : setTwoPageData;
@@ -112,9 +114,30 @@ const Index = () => {
           <div className="rounded-xl border border-border overflow-hidden shadow-sm">
             {/* Toolbar */}
             <div className="flex items-center justify-between px-4 py-2 bg-muted border-b border-border">
-              <span className="text-xs font-mono text-muted-foreground">
-                resume.tex — {lineCount} lines
-              </span>
+              <div className="flex items-center gap-1">
+                <button
+                  onClick={() => setRightView("preview")}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
+                    rightView === "preview"
+                      ? "bg-primary text-primary-foreground"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  <Eye className="w-3 h-3" />
+                  Preview
+                </button>
+                <button
+                  onClick={() => setRightView("code")}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
+                    rightView === "code"
+                      ? "bg-primary text-primary-foreground"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  <Code className="w-3 h-3" />
+                  LaTeX Code
+                </button>
+              </div>
               <div className="flex items-center gap-1">
                 <Button
                   variant="ghost"
@@ -127,7 +150,7 @@ const Index = () => {
                   ) : (
                     <Copy className="w-3 h-3 mr-1" />
                   )}
-                  {copied ? "Copied" : "Copy LaTeX"}
+                  {copied ? "Copied" : "Copy"}
                 </Button>
                 <Button
                   variant="ghost"
@@ -136,26 +159,30 @@ const Index = () => {
                   className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground"
                 >
                   <Download className="w-3 h-3 mr-1" />
-                  Download .tex
+                  .tex
                 </Button>
               </div>
             </div>
 
-            {/* Code display */}
+            {/* Content */}
             <div className="max-h-[75vh] overflow-y-auto">
-              <div className="flex">
-                <div
-                  className="select-none text-right pr-3 pl-3 py-4 text-xs font-mono leading-relaxed bg-editor-gutter text-muted-foreground border-r border-border"
-                  aria-hidden="true"
-                >
-                  {Array.from({ length: lineCount }, (_, i) => (
-                    <div key={i}>{i + 1}</div>
-                  ))}
+              {rightView === "preview" ? (
+                <CVPreview data={currentData} type={activeTab} />
+              ) : (
+                <div className="flex">
+                  <div
+                    className="select-none text-right pr-3 pl-3 py-4 text-xs font-mono leading-relaxed bg-editor-gutter text-muted-foreground border-r border-border"
+                    aria-hidden="true"
+                  >
+                    {Array.from({ length: lineCount }, (_, i) => (
+                      <div key={i}>{i + 1}</div>
+                    ))}
+                  </div>
+                  <pre className="flex-1 p-4 text-xs font-mono leading-relaxed bg-editor text-foreground overflow-x-auto whitespace-pre">
+                    {latex}
+                  </pre>
                 </div>
-                <pre className="flex-1 p-4 text-xs font-mono leading-relaxed bg-editor text-foreground overflow-x-auto whitespace-pre">
-                  {latex}
-                </pre>
-              </div>
+              )}
             </div>
           </div>
         </div>
