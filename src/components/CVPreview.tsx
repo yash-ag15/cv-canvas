@@ -43,23 +43,26 @@ const PageContainer = ({
   children,
   pageNumber,
   totalPages,
+  breakAfter = false,
 }: {
   children: React.ReactNode;
   pageNumber?: number;
   totalPages?: number;
+  breakAfter?: boolean;
 }) => (
   <div
+    className={`cv-page${breakAfter ? " cv-page-break" : ""}`}
     style={{
       width: "210mm",
       minHeight: "297mm",
-      padding: "0.6in 0.7in",
+      padding: "0.6in 0.7in", // Reverted back to original padding
       backgroundColor: "#fff",
       color: "#000",
       fontFamily: "'Georgia', 'Times New Roman', 'CMU Serif', serif",
       fontSize: "10pt",
       lineHeight: 1.35,
       position: "relative",
-      boxShadow: "0 4px 24px rgba(0,0,0,0.15), 0 1px 4px rgba(0,0,0,0.08)",
+      boxShadow: "0 2px 12px rgba(0,0,0,0.12), 0 1px 3px rgba(0,0,0,0.08)",
       boxSizing: "border-box",
     }}
   >
@@ -96,7 +99,6 @@ const Header = ({ data }: { data: CVData }) => (
         display: "flex",
         alignItems: "flex-start",
         marginRight: "14pt",
-
       }}
     >
       <img
@@ -150,21 +152,13 @@ const Header = ({ data }: { data: CVData }) => (
         lineHeight: 1.25, // 🔥 match left
       }}
     >
-      <div style={{ fontWeight: 700 }}>
-        Enrollment No.: {data.enrollmentNo}
-      </div>
-      <div style={{ fontWeight: 700 }}>
-        Department : {data.department}
-      </div>
-      <div style={{ fontWeight: 700 }}>
-        Gender : {data.gender}
-      </div>
+      <div style={{ fontWeight: 700 }}>Enrollment No.: {data.enrollmentNo}</div>
+      <div style={{ fontWeight: 700 }}>Department : {data.department}</div>
+      <div style={{ fontWeight: 700 }}>Gender : {data.gender}</div>
       <div style={{ fontWeight: 700 }}>
         Specialization : {data.specialization}
       </div>
-      <div style={{ fontWeight: 700 }}>
-        Mobile # : {data.mobile}
-      </div>
+      <div style={{ fontWeight: 700 }}>Mobile # : {data.mobile}</div>
     </div>
   </div>
 );
@@ -227,7 +221,6 @@ const ExperienceBlock = ({ entries }: { entries: CVData["experience"] }) =>
 const ProjectBlock = ({ projects }) =>
   projects.map((proj, i) => (
     <div key={i} style={{ marginBottom: "6pt" }}>
-      
       {/* Title + Date */}
       <div style={{ display: "flex", justifyContent: "space-between" }}>
         <span style={{ fontWeight: 700 }}>{proj.title}</span>
@@ -247,7 +240,7 @@ const ProjectBlock = ({ projects }) =>
         <div style={{ fontSize: "9.5pt" }}>
           <span style={{ fontWeight: 700 }}>GitHub: </span>
           {proj.githubLinks
-            .filter(r => r.url)
+            .filter((r) => r.url)
             .map((repo, i, arr) => (
               <span key={i}>
                 <a
@@ -358,7 +351,7 @@ const CoursesBlock = ({
 );
 
 /* ======================== 1-PAGE CV ======================== */
-const OnePagePreview = ({ data }: { data: CVData }) => (
+export const OnePagePreview = ({ data }: { data: CVData }) => (
   <PageContainer>
     <Header data={data} />
     <SectionTitle>Education</SectionTitle>
@@ -376,8 +369,6 @@ const OnePagePreview = ({ data }: { data: CVData }) => (
     <SectionTitle>Platforms Worked</SectionTitle>
     <SkillsList skills={data.skills} type="1page" />
 
-
-
     <SectionTitle>Positions of Responsibility</SectionTitle>
     <PositionBlock entries={data.positions} />
 
@@ -387,10 +378,10 @@ const OnePagePreview = ({ data }: { data: CVData }) => (
 );
 
 /* ======================== 2-PAGE CV ======================== */
-const TwoPagePreview = ({ data }: { data: CVData }) => (
-  <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
+export const TwoPagePreview = ({ data }: { data: CVData }) => (
+  <div className="cv-pages-wrapper" style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
     {/* Page 1 */}
-    <PageContainer pageNumber={1} totalPages={2}>
+    <PageContainer pageNumber={1} totalPages={2} breakAfter={true}>
       <Header data={data} />
 
       <SectionTitle>Academic Details</SectionTitle>
@@ -399,101 +390,111 @@ const TwoPagePreview = ({ data }: { data: CVData }) => (
       <SectionTitle>Scholastic Achievements</SectionTitle>
       <BulletList items={data.achievements} />
 
-     {/* Academic Projects */}
-{data.projects.some(p => p.type === "academic") && (
-  <>
-    <SectionTitle>Academic Projects</SectionTitle>
-    {data.projects
-      .filter(p => p.type === "academic")
-      .map((proj, i) => (
-        <div key={i} style={{ marginBottom: "6pt" }}>
-          <div style={{ display: "flex", justifyContent: "space-between" }}>
-            <span style={{ fontWeight: 700 }}>{proj.title}</span>
-            <span>{proj.date}</span>
-          </div>
+      {/* Academic Projects */}
+      {data.projects.some((p) => p.type === "academic") && (
+        <>
+          <SectionTitle>Academic Projects</SectionTitle>
+          {data.projects
+            .filter((p) => p.type === "academic")
+            .map((proj, i) => (
+              <div key={i} style={{ marginBottom: "6pt" }}>
+                <div
+                  style={{ display: "flex", justifyContent: "space-between" }}
+                >
+                  <span style={{ fontWeight: 700 }}>{proj.title}</span>
+                  <span>{proj.date}</span>
+                </div>
 
-          {/* Tech Stack */}
-          {proj.techStack && (
-            <div style={{ fontSize: "9.5pt" }}>
-              <span style={{ fontWeight: 700 }}>Tech Stack: </span>
-              {proj.techStack}
-            </div>
-          )}
+                {/* Tech Stack */}
+                {proj.techStack && (
+                  <div style={{ fontSize: "9.5pt" }}>
+                    <span style={{ fontWeight: 700 }}>Tech Stack: </span>
+                    {proj.techStack}
+                  </div>
+                )}
 
-          {/* GitHub */}
-          {proj.githubLinks && proj.githubLinks.some(r => r.url) && (
-            <div style={{ fontSize: "9.5pt" }}>
-              <span style={{ fontWeight: 700 }}>GitHub: </span>
-              {proj.githubLinks
-                .filter(r => r.url)
-                .map((repo, i, arr) => (
-                  <span key={i}>
-                    <a
-                      href={repo.url}
-                      style={{ color: "#0000EE", textDecoration: "underline" }}
-                      target="_blank"
-                    >
-                      {repo.label || "Repo"}
-                    </a>
-                    {i !== arr.length - 1 && " | "}
-                  </span>
-                ))}
-            </div>
-          )}
+                {/* GitHub */}
+                {proj.githubLinks && proj.githubLinks.some((r) => r.url) && (
+                  <div style={{ fontSize: "9.5pt" }}>
+                    <span style={{ fontWeight: 700 }}>GitHub: </span>
+                    {proj.githubLinks
+                      .filter((r) => r.url)
+                      .map((repo, i, arr) => (
+                        <span key={i}>
+                          <a
+                            href={repo.url}
+                            style={{
+                              color: "#0000EE",
+                              textDecoration: "underline",
+                            }}
+                            target="_blank"
+                          >
+                            {repo.label || "Repo"}
+                          </a>
+                          {i !== arr.length - 1 && " | "}
+                        </span>
+                      ))}
+                  </div>
+                )}
 
-          <BulletList items={proj.points} />
-        </div>
-      ))}
-  </>
-)}
+                <BulletList items={proj.points} />
+              </div>
+            ))}
+        </>
+      )}
 
-{/* Technical Projects */}
-{data.projects.some(p => p.type === "technical") && (
-  <>
-    <SectionTitle>Technical Projects</SectionTitle>
-    {data.projects
-      .filter(p => p.type === "technical")
-      .map((proj, i) => (
-        <div key={i} style={{ marginBottom: "6pt" }}>
-          <div style={{ display: "flex", justifyContent: "space-between" }}>
-            <span style={{ fontWeight: 700 }}>{proj.title}</span>
-            <span>{proj.date}</span>
-          </div>
+      {/* Technical Projects */}
+      {data.projects.some((p) => p.type === "technical") && (
+        <>
+          <SectionTitle>Technical Projects</SectionTitle>
+          {data.projects
+            .filter((p) => p.type === "technical")
+            .map((proj, i) => (
+              <div key={i} style={{ marginBottom: "6pt" }}>
+                <div
+                  style={{ display: "flex", justifyContent: "space-between" }}
+                >
+                  <span style={{ fontWeight: 700 }}>{proj.title}</span>
+                  <span>{proj.date}</span>
+                </div>
 
-          {/* Tech Stack */}
-          {proj.techStack && (
-            <div style={{ fontSize: "9.5pt" }}>
-              <span style={{ fontWeight: 700 }}>Tech Stack: </span>
-              {proj.techStack}
-            </div>
-          )}
+                {/* Tech Stack */}
+                {proj.techStack && (
+                  <div style={{ fontSize: "9.5pt" }}>
+                    <span style={{ fontWeight: 700 }}>Tech Stack: </span>
+                    {proj.techStack}
+                  </div>
+                )}
 
-          {/* GitHub */}
-          {proj.githubLinks && proj.githubLinks.some(r => r.url) && (
-            <div style={{ fontSize: "9.5pt" }}>
-              <span style={{ fontWeight: 700 }}>GitHub: </span>
-              {proj.githubLinks
-                .filter(r => r.url)
-                .map((repo, i, arr) => (
-                  <span key={i}>
-                    <a
-                      href={repo.url}
-                      style={{ color: "#0000EE", textDecoration: "underline" }}
-                      target="_blank"
-                    >
-                      {repo.label || "Repo"}
-                    </a>
-                    {i !== arr.length - 1 && " | "}
-                  </span>
-                ))}
-            </div>
-          )}
+                {/* GitHub */}
+                {proj.githubLinks && proj.githubLinks.some((r) => r.url) && (
+                  <div style={{ fontSize: "9.5pt" }}>
+                    <span style={{ fontWeight: 700 }}>GitHub: </span>
+                    {proj.githubLinks
+                      .filter((r) => r.url)
+                      .map((repo, i, arr) => (
+                        <span key={i}>
+                          <a
+                            href={repo.url}
+                            style={{
+                              color: "#0000EE",
+                              textDecoration: "underline",
+                            }}
+                            target="_blank"
+                          >
+                            {repo.label || "Repo"}
+                          </a>
+                          {i !== arr.length - 1 && " | "}
+                        </span>
+                      ))}
+                  </div>
+                )}
 
-          <BulletList items={proj.points} />
-        </div>
-      ))}
-  </>
-)}
+                <BulletList items={proj.points} />
+              </div>
+            ))}
+        </>
+      )}
 
       <SectionTitle>
         Platforms, Languages, Technologies &amp; Tools Worked
@@ -526,19 +527,21 @@ const CVPreview = ({ data, type }: CVPreviewProps) => {
   return (
     <div
       style={{
-        backgroundColor: "#525659",
-        padding: "24px",
+        background: "hsl(220 20% 94%)",
+        backgroundImage: "radial-gradient(circle, hsl(220 15% 78%) 1px, transparent 1px)",
+        backgroundSize: "20px 20px",
+        padding: "28px",
+        paddingBottom: "20px",
         display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
+        justifyContent: "center",
         minHeight: "100%",
       }}
     >
+      {/* Container sized to the visual (scaled) dimensions — no extra scroll space */}
       <div
         style={{
-          transform: "scale(0.55)",
-          transformOrigin: "top center",
-          marginBottom: "-40%",
+          width: "210mm",
+          zoom: 0.65,
         }}
       >
         {type === "1page" ? (

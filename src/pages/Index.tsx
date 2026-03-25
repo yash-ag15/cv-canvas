@@ -1,11 +1,17 @@
-import { useState, useMemo, useCallback } from "react";
-import { Copy, Check, Download, FileText, Files, Sparkles, Code, Eye } from "lucide-react";
+import { useState, useCallback, useRef } from "react";
+import { FileText, Files, Sparkles, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import CVForm from "@/components/CVForm";
-import CVPreview from "@/components/CVPreview";
-import { defaultOnePageData, defaultTwoPageData, type CVData } from "@/data/cvTypes";
-import { generateOnePageLatex, generateTwoPageLatex } from "@/data/latexGenerator";
+import CVPreview, {
+  OnePagePreview,
+  TwoPagePreview,
+} from "@/components/CVPreview";
+import {
+  defaultOnePageData,
+  defaultTwoPageData,
+  type CVData,
+} from "@/data/cvTypes";
 
 const tabs = [
   { id: "1page" as const, label: "1 Page CV", icon: FileText },
@@ -16,63 +22,78 @@ const Index = () => {
   const [activeTab, setActiveTab] = useState<"1page" | "2page">("1page");
   const [onePageData, setOnePageData] = useState<CVData>(defaultOnePageData);
   const [twoPageData, setTwoPageData] = useState<CVData>(defaultTwoPageData);
-  const [copied, setCopied] = useState(false);
-  const [rightView, setRightView] = useState<"code" | "preview">("preview");
+  const printRef = useRef<HTMLDivElement>(null);
 
   const currentData = activeTab === "1page" ? onePageData : twoPageData;
-  const setCurrentData = activeTab === "1page" ? setOnePageData : setTwoPageData;
+  const setCurrentData =
+    activeTab === "1page" ? setOnePageData : setTwoPageData;
 
-  const latex = useMemo(() => {
-    return activeTab === "1page"
-      ? generateOnePageLatex(onePageData)
-      : generateTwoPageLatex(twoPageData);
-  }, [activeTab, onePageData, twoPageData]);
+  const handlePrint = useCallback(() => {
+    if (!printRef.current) return;
 
-  const lineCount = latex.split("\n").length;
+    const content = printRef.current.innerHTML;
+    const win = window.open("", "_blank", "width=900,height=700");
+    if (!win) {
+      toast.error("Allow popups to enable PDF printing");
+      return;
+    }
 
-  const handleCopy = useCallback(async () => {
-    await navigator.clipboard.writeText(latex);
-    setCopied(true);
-    toast.success("LaTeX code copied to clipboard!");
-    setTimeout(() => setCopied(false), 2000);
-  }, [latex]);
+    win.document.write(`<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>${activeTab === "1page" ? "One Page" : "Two Page"} CV</title>
+  <style>
+    @page { size: A4 portrait; margin: 0; }
+    html, body { margin: 0; padding: 0; background: white; width: 210mm; }
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; box-shadow: none !important; }
+    .cv-page { height: 297mm; min-height: unset !important; overflow: hidden; }
+    .cv-page-break { page-break-after: always; break-after: page; }
+    .cv-pages-wrapper { gap: 0 !important; }
+  </style>
+</head>
+<body>${content}
+<script>
+  window.addEventListener('load', function() {
+    window.focus();
+    window.print();
+    window.close();
+  });
+<\/script>
+</body>
+</html>`);
+    win.document.close();
+  }, [activeTab]);
 
-  const handleDownload = useCallback(() => {
-    const blob = new Blob([latex], { type: "text/plain" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${activeTab === "1page" ? "one_page" : "two_page"}_cv.tex`;
-    a.click();
-    URL.revokeObjectURL(url);
-    toast.success("LaTeX file downloaded!");
-  }, [latex, activeTab]);
 
   return (
     <div className="min-h-screen bg-background">
+      {/* Hidden unscaled CV for printing */}
+      <div
+        ref={printRef}
+        style={{
+          position: "absolute",
+          visibility: "hidden",
+          pointerEvents: "none",
+          top: 0,
+          left: 0,
+          zIndex: -1,
+        }}
+        aria-hidden="true"
+      >
+        {activeTab === "1page" ? (
+          <OnePagePreview data={onePageData} />
+        ) : (
+          <TwoPagePreview data={twoPageData} />
+        )}
+      </div>
       {/* Hero */}
-      <section className="relative py-16 px-4 text-center overflow-hidden">
+      <section className="relative py-6 px-4 text-center overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-b from-primary/5 to-transparent pointer-events-none" />
         <div className="relative max-w-3xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 text-primary text-sm font-medium mb-5">
-            <Sparkles className="w-4 h-4" />
-            LaTeX CV Generator
-          </div>
-          <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-foreground mb-3">
+          <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-foreground">
             Craft Your Perfect <span className="text-primary">Academic CV</span>
           </h1>
-          <p className="text-base text-muted-foreground max-w-xl mx-auto mb-6">
-            Fill in the form on the left — the LaTeX code updates live on the right.
-            Copy or download the <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">.tex</code> file and compile on{" "}
-            <a href="https://www.overleaf.com" target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-2">Overleaf</a>.
-          </p>
-
-          {/* Steps */}
-          <div className="flex flex-wrap justify-center gap-4 text-xs text-muted-foreground">
-            <span className="bg-muted px-3 py-1.5 rounded-full">1. Fill your details</span>
-            <span className="bg-muted px-3 py-1.5 rounded-full">2. Copy LaTeX or Download .tex</span>
-            <span className="bg-muted px-3 py-1.5 rounded-full">3. Compile on Overleaf</span>
-          </div>
         </div>
       </section>
 
@@ -103,86 +124,39 @@ const Index = () => {
           <div className="rounded-xl border border-border bg-card overflow-hidden">
             <div className="px-4 py-2.5 bg-muted border-b border-border flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-accent" />
-              <span className="text-xs font-mono text-muted-foreground">Form Editor — Fill your details</span>
+              <span className="text-xs font-mono text-muted-foreground">
+                Form Editor — Fill your details
+              </span>
             </div>
-            <div className="max-h-[75vh] overflow-y-auto">
-              <CVForm data={currentData} onChange={setCurrentData}  type={activeTab}/>
+            <div className="h-[82vh] overflow-y-auto">
+              <CVForm
+                data={currentData}
+                onChange={setCurrentData}
+                type={activeTab}
+              />
             </div>
           </div>
 
-          {/* RIGHT: LaTeX Code */}
+          {/* RIGHT: Preview */}
           <div className="rounded-xl border border-border overflow-hidden shadow-sm">
             {/* Toolbar */}
             <div className="flex items-center justify-between px-4 py-2 bg-muted border-b border-border">
-              <div className="flex items-center gap-1">
-                <button
-                  onClick={() => setRightView("preview")}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
-                    rightView === "preview"
-                      ? "bg-primary text-primary-foreground"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  <Eye className="w-3 h-3" />
-                  Preview
-                </button>
-                <button
-                  onClick={() => setRightView("code")}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
-                    rightView === "code"
-                      ? "bg-primary text-primary-foreground"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  <Code className="w-3 h-3" />
-                  LaTeX Code
-                </button>
-              </div>
+              <span className="text-xs font-mono text-muted-foreground">CV Preview</span>
               <div className="flex items-center gap-1">
                 <Button
                   variant="ghost"
                   size="sm"
-                  onClick={handleCopy}
+                  onClick={handlePrint}
                   className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground"
                 >
-                  {copied ? (
-                    <Check className="w-3 h-3 mr-1 text-primary" />
-                  ) : (
-                    <Copy className="w-3 h-3 mr-1" />
-                  )}
-                  {copied ? "Copied" : "Copy"}
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={handleDownload}
-                  className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground"
-                >
-                  <Download className="w-3 h-3 mr-1" />
-                  .tex
+                  <Printer className="w-3 h-3 mr-1" />
+                  PDF
                 </Button>
               </div>
             </div>
 
-            {/* Content */}
-            <div className="max-h-[75vh] overflow-y-auto">
-              {rightView === "preview" ? (
-                <CVPreview data={currentData} type={activeTab} />
-              ) : (
-                <div className="flex">
-                  <div
-                    className="select-none text-right pr-3 pl-3 py-4 text-xs font-mono leading-relaxed bg-editor-gutter text-muted-foreground border-r border-border"
-                    aria-hidden="true"
-                  >
-                    {Array.from({ length: lineCount }, (_, i) => (
-                      <div key={i}>{i + 1}</div>
-                    ))}
-                  </div>
-                  <pre className="flex-1 p-4 text-xs font-mono leading-relaxed bg-editor text-foreground overflow-x-auto whitespace-pre">
-                    {latex}
-                  </pre>
-                </div>
-              )}
+            <div className="h-[82vh] overflow-y-auto">
+              <CVPreview data={currentData} type={activeTab} />
             </div>
           </div>
         </div>
