@@ -12,9 +12,11 @@ interface CVFormProps {
 }
 
 const SectionHeader = ({ icon: Icon, title }: { icon: React.ElementType; title: string }) => (
-  <div className="flex items-center gap-2 pb-2 mb-4 border-b border-border">
-    <Icon className="w-4 h-4 text-primary" />
-    <h3 className="text-sm font-semibold uppercase tracking-wider text-foreground">{title}</h3>
+  <div className="flex items-center gap-3 mb-6">
+    <div className="flex items-center justify-center w-9 h-9 rounded-lg bg-primary/10 text-primary">
+      <Icon className="w-4 h-4" />
+    </div>
+    <h3 className="text-base font-semibold tracking-tight text-foreground">{title}</h3>
   </div>
 );
 
@@ -24,111 +26,113 @@ const CVForm = ({ data, onChange, type }: CVFormProps) => {
   };
 
   return (
-    <div className="space-y-8 p-5">
+    <div className="space-y-6 p-6 pb-24 bg-muted/30">
       {/* Header Information */}
-      <section>
+      <section className="bg-card border border-border rounded-xl p-6 shadow-sm">
         <SectionHeader icon={User} title="Header Information" />
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <Label className="text-xs text-muted-foreground">Full Name</Label>
+            <Label className="text-xs text-muted-foreground mb-1.5 block font-medium">Full Name</Label>
             <Input value={data.name} onChange={(e) => update("name", e.target.value)} />
           </div>
           <div>
-            <Label className="text-xs text-muted-foreground">UG Year</Label>
+            <Label className="text-xs text-muted-foreground mb-1.5 block font-medium">UG Year</Label>
             <Input value={data.ugYear} onChange={(e) => update("ugYear", e.target.value)} />
           </div>
           <div>
-            <Label className="text-xs text-muted-foreground">College</Label>
+            <Label className="text-xs text-muted-foreground mb-1.5 block font-medium">College</Label>
             <Input value={data.college} onChange={(e) => update("college", e.target.value)} />
           </div>
           <div>
-            <Label className="text-xs text-muted-foreground">Date of Birth</Label>
+            <Label className="text-xs text-muted-foreground mb-1.5 block font-medium">Date of Birth</Label>
             <Input value={data.dob} onChange={(e) => update("dob", e.target.value)} />
           </div>
           <div>
-            <Label className="text-xs text-muted-foreground">Email</Label>
+            <Label className="text-xs text-muted-foreground mb-1.5 block font-medium">Email</Label>
             <Input value={data.email} onChange={(e) => update("email", e.target.value)} />
           </div>
           <div>
-            <Label className="text-xs text-muted-foreground">Enrollment No.</Label>
+            <Label className="text-xs text-muted-foreground mb-1.5 block font-medium">Enrollment No.</Label>
             <Input value={data.enrollmentNo} onChange={(e) => update("enrollmentNo", e.target.value)} />
           </div>
           <div>
-            <Label className="text-xs text-muted-foreground">Department</Label>
+            <Label className="text-xs text-muted-foreground mb-1.5 block font-medium">Department</Label>
             <Input value={data.department} onChange={(e) => update("department", e.target.value)} />
           </div>
           <div>
-            <Label className="text-xs text-muted-foreground">Gender</Label>
+            <Label className="text-xs text-muted-foreground mb-1.5 block font-medium">Gender</Label>
             <Input value={data.gender} onChange={(e) => update("gender", e.target.value)} />
           </div>
           <div>
-            <Label className="text-xs text-muted-foreground">Specialization</Label>
+            <Label className="text-xs text-muted-foreground mb-1.5 block font-medium">Specialization</Label>
             <Input value={data.specialization} onChange={(e) => update("specialization", e.target.value)} />
           </div>
           <div>
-            <Label className="text-xs text-muted-foreground">Mobile</Label>
+            <Label className="text-xs text-muted-foreground mb-1.5 block font-medium">Mobile</Label>
             <Input value={data.mobile} onChange={(e) => update("mobile", e.target.value)} />
           </div>
         </div>
       </section>
 
       {/* Education */}
-      <section>
+      <section className="bg-card border border-border rounded-xl p-6 shadow-sm">
         <SectionHeader icon={GraduationCap} title="Education" />
         {data.education.map((edu, i) => (
-          <div key={i} className="grid grid-cols-5 gap-2 mb-3 items-end">
-            <div>
-              <Label className="text-xs text-muted-foreground">Degree</Label>
-              <Input value={edu.degree} onChange={(e) => {
-                const updated = [...data.education];
-                updated[i] = { ...edu, degree: e.target.value };
-                update("education", updated);
-              }} />
-            </div>
-            <div>
-              <Label className="text-xs text-muted-foreground">University</Label>
-              <Input value={edu.university} onChange={(e) => {
-                const updated = [...data.education];
-                updated[i] = { ...edu, university: e.target.value };
-                update("education", updated);
-              }} />
-            </div>
-            <div>
-              <Label className="text-xs text-muted-foreground">Institute</Label>
-              <Input value={edu.institute} onChange={(e) => {
-                const updated = [...data.education];
-                updated[i] = { ...edu, institute: e.target.value };
-                update("education", updated);
-              }} />
-            </div>
-            <div>
-              <Label className="text-xs text-muted-foreground">Year</Label>
-              <Input value={edu.year} onChange={(e) => {
-                const updated = [...data.education];
-                updated[i] = { ...edu, year: e.target.value };
-                update("education", updated);
-              }} />
-            </div>
-            <div className="flex gap-1 items-end">
-              <div className="flex-1">
-                <Label className="text-xs text-muted-foreground">Score</Label>
-                <Input value={edu.score} onChange={(e) => {
+          <div key={i} className="mb-4 p-4 rounded-xl bg-background border border-border/60 shadow-sm">
+            <div className="grid grid-cols-1 md:grid-cols-5 gap-3 items-end">
+              <div>
+                <Label className="text-xs text-muted-foreground mb-1.5 block font-medium">Degree</Label>
+                <Input value={edu.degree} onChange={(e) => {
                   const updated = [...data.education];
-                  updated[i] = { ...edu, score: e.target.value };
+                  updated[i] = { ...edu, degree: e.target.value };
                   update("education", updated);
                 }} />
               </div>
-              {data.education.length > 1 && (
-                <Button variant="ghost" size="icon" className="h-9 w-9 text-muted-foreground hover:text-destructive shrink-0" onClick={() => {
-                  update("education", data.education.filter((_, j) => j !== i));
-                }}>
-                  <Trash2 className="w-3.5 h-3.5" />
-                </Button>
-              )}
+              <div>
+                <Label className="text-xs text-muted-foreground mb-1.5 block font-medium">University</Label>
+                <Input value={edu.university} onChange={(e) => {
+                  const updated = [...data.education];
+                  updated[i] = { ...edu, university: e.target.value };
+                  update("education", updated);
+                }} />
+              </div>
+              <div>
+                <Label className="text-xs text-muted-foreground mb-1.5 block font-medium">Institute</Label>
+                <Input value={edu.institute} onChange={(e) => {
+                  const updated = [...data.education];
+                  updated[i] = { ...edu, institute: e.target.value };
+                  update("education", updated);
+                }} />
+              </div>
+              <div>
+                <Label className="text-xs text-muted-foreground mb-1.5 block font-medium">Year</Label>
+                <Input value={edu.year} onChange={(e) => {
+                  const updated = [...data.education];
+                  updated[i] = { ...edu, year: e.target.value };
+                  update("education", updated);
+                }} />
+              </div>
+              <div className="flex gap-2 items-end">
+                <div className="flex-1">
+                  <Label className="text-xs text-muted-foreground mb-1.5 block font-medium">Score</Label>
+                  <Input value={edu.score} onChange={(e) => {
+                    const updated = [...data.education];
+                    updated[i] = { ...edu, score: e.target.value };
+                    update("education", updated);
+                  }} />
+                </div>
+                {data.education.length > 1 && (
+                  <Button variant="ghost" size="icon" className="h-9 w-9 text-muted-foreground hover:text-destructive shrink-0" onClick={() => {
+                    update("education", data.education.filter((_, j) => j !== i));
+                  }}>
+                    <Trash2 className="w-4 h-4" />
+                  </Button>
+                )}
+              </div>
             </div>
           </div>
         ))}
-        <Button variant="outline" size="sm" className="mt-1 text-xs" onClick={() => {
+        <Button variant="outline" size="sm" className="mt-2 text-xs w-full border-dashed" onClick={() => {
           update("education", [...data.education, { degree: "", university: "", institute: "", year: "", score: "" }]);
         }}>
           <Plus className="w-3 h-3 mr-1" /> Add Education
@@ -136,10 +140,10 @@ const CVForm = ({ data, onChange, type }: CVFormProps) => {
       </section>
 
       {/* Achievements */}
-      <section>
+      <section className="bg-card border border-border rounded-xl p-6 shadow-sm">
         <SectionHeader icon={Award} title="Scholastic Achievements" />
         {data.achievements.map((a, i) => (
-          <div key={i} className="flex gap-2 mb-2">
+          <div key={i} className="flex gap-2 mb-3">
             <Input value={a} className="flex-1" onChange={(e) => {
               const updated = [...data.achievements];
               updated[i] = e.target.value;
@@ -149,24 +153,24 @@ const CVForm = ({ data, onChange, type }: CVFormProps) => {
               <Button variant="ghost" size="icon" className="h-9 w-9 text-muted-foreground hover:text-destructive shrink-0" onClick={() => {
                 update("achievements", data.achievements.filter((_, j) => j !== i));
               }}>
-                <Trash2 className="w-3.5 h-3.5" />
+                <Trash2 className="w-4 h-4" />
               </Button>
             )}
           </div>
         ))}
-        <Button variant="outline" size="sm" className="mt-1 text-xs" onClick={() => update("achievements", [...data.achievements, ""])}>
+        <Button variant="outline" size="sm" className="w-full mt-2 text-xs border-dashed" onClick={() => update("achievements", [...data.achievements, ""])}>
           <Plus className="w-3 h-3 mr-1" /> Add Achievement
         </Button>
       </section>
 
-      <section>
+      <section className="bg-card border border-border rounded-xl p-6 shadow-sm">
         <SectionHeader icon={Briefcase} title="Work Experience" />
         {data.experience.map((exp, i) => (
-          <div key={i} className="mb-4 p-3 rounded-lg bg-muted/50 border border-border">
-            <div className="flex justify-between items-start mb-2">
+          <div key={i} className="mb-4 p-4 rounded-xl bg-background border border-border/60 shadow-sm">
+            <div className="flex justify-between items-start mb-4">
               <div className="grid grid-cols-3 gap-2 flex-1">
                 <div>
-                  <Label className="text-xs text-muted-foreground">Company</Label>
+                  <Label className="text-xs text-muted-foreground mb-1.5 block font-medium">Company</Label>
                   <Input value={exp.company} onChange={(e) => {
                     const updated = [...data.experience];
                     updated[i] = { ...exp, company: e.target.value };
@@ -174,7 +178,7 @@ const CVForm = ({ data, onChange, type }: CVFormProps) => {
                   }} />
                 </div>
                 <div>
-                  <Label className="text-xs text-muted-foreground">Role</Label>
+                  <Label className="text-xs text-muted-foreground mb-1.5 block font-medium">Role</Label>
                   <Input value={exp.role} placeholder="Optional" onChange={(e) => {
                     const updated = [...data.experience];
                     updated[i] = { ...exp, role: e.target.value };
@@ -182,7 +186,7 @@ const CVForm = ({ data, onChange, type }: CVFormProps) => {
                   }} />
                 </div>
                 <div>
-                  <Label className="text-xs text-muted-foreground">Duration</Label>
+                  <Label className="text-xs text-muted-foreground mb-1.5 block font-medium">Duration</Label>
                   <Input value={exp.duration} onChange={(e) => {
                     const updated = [...data.experience];
                     updated[i] = { ...exp, duration: e.target.value };
@@ -194,11 +198,11 @@ const CVForm = ({ data, onChange, type }: CVFormProps) => {
                 <Button variant="ghost" size="icon" className="h-9 w-9 text-muted-foreground hover:text-destructive shrink-0 ml-2" onClick={() => {
                   update("experience", data.experience.filter((_, j) => j !== i));
                 }}>
-                  <Trash2 className="w-3.5 h-3.5" />
+                  <Trash2 className="w-4 h-4" />
                 </Button>
               )}
             </div>
-            <Label className="text-xs text-muted-foreground">Points (one per line)</Label>
+            <Label className="text-xs text-muted-foreground mb-1.5 block font-medium">Points (one per line)</Label>
             <Textarea value={exp.points.join("\n")} rows={3} onChange={(e) => {
               const updated = [...data.experience];
               updated[i] = { ...exp, points: e.target.value.split("\n") };
@@ -206,7 +210,7 @@ const CVForm = ({ data, onChange, type }: CVFormProps) => {
             }} />
           </div>
         ))}
-        <Button variant="outline" size="sm" className="text-xs" onClick={() => {
+        <Button variant="outline" size="sm" className="w-full mt-2 text-xs border-dashed" onClick={() => {
           update("experience", [...data.experience, { company: "", role: "", duration: "", points: [""] }]);
         }}>
           <Plus className="w-3 h-3 mr-1" /> Add Experience
@@ -215,18 +219,18 @@ const CVForm = ({ data, onChange, type }: CVFormProps) => {
 
       {/* Projects */}
       {/* Projects */}
-      <section>
+      <section className="bg-card border border-border rounded-xl p-6 shadow-sm">
         <SectionHeader icon={FolderOpen} title="Projects" />
 
         {data.projects.map((proj, i) => (
-          <div key={i} className="mb-4 p-3 rounded-lg bg-muted/50 border border-border">
+          <div key={i} className="mb-4 p-4 rounded-xl bg-background border border-border/60 shadow-sm">
 
             {/* Title + Date */}
-            <div className="flex justify-between items-start mb-2">
+            <div className="flex justify-between items-start mb-4">
               <div className="grid grid-cols-2 gap-2 flex-1">
 
                 <div>
-                  <Label className="text-xs text-muted-foreground">Title</Label>
+                  <Label className="text-xs text-muted-foreground mb-1.5 block font-medium">Title</Label>
                   <Input
                     value={proj.title}
                     onChange={(e) => {
@@ -238,7 +242,7 @@ const CVForm = ({ data, onChange, type }: CVFormProps) => {
                 </div>
 
                 <div>
-                  <Label className="text-xs text-muted-foreground">Date</Label>
+                  <Label className="text-xs text-muted-foreground mb-1.5 block font-medium">Date</Label>
                   <Input
                     value={proj.date}
                     onChange={(e) => {
@@ -260,17 +264,17 @@ const CVForm = ({ data, onChange, type }: CVFormProps) => {
                     update("projects", data.projects.filter((_, j) => j !== i));
                   }}
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
+                  <Trash2 className="w-4 h-4" />
                 </Button>
               )}
             </div>
 
             {/* 🔥 Project Type (ONLY 2 PAGE) */}
             {type === "2page" && (
-              <div className="mb-2">
-                <Label className="text-xs text-muted-foreground">Project Type</Label>
+              <div className="mb-4">
+                <Label className="text-xs text-muted-foreground mb-1.5 block font-medium">Project Type</Label>
                 <select
-                  className="w-full border rounded px-2 py-1 text-sm"
+                  className="w-full border border-border rounded-md px-3 py-2 text-sm bg-background"
                   value={proj.type}
                   onChange={(e) => {
                     const updated = [...data.projects];
@@ -288,8 +292,8 @@ const CVForm = ({ data, onChange, type }: CVFormProps) => {
             )}
 
             {/* 🔥 Tech Stack */}
-            <div className="mb-2">
-              <Label className="text-xs text-muted-foreground">
+            <div className="mb-4">
+              <Label className="text-xs text-muted-foreground mb-1.5 block font-medium">
                 Tech Stack (optional)
               </Label>
               <Input
@@ -304,7 +308,7 @@ const CVForm = ({ data, onChange, type }: CVFormProps) => {
 
             {/* 🔥 GitHub Links */}
             {proj.githubLinks?.map((repo, j) => (
-              <div key={j} className="flex gap-2 mb-2">
+              <div key={j} className="flex gap-2 mb-3">
                 <Input
                   placeholder="Repo Name (Frontend / Backend)"
                   value={repo.label}
@@ -363,7 +367,7 @@ const CVForm = ({ data, onChange, type }: CVFormProps) => {
                     update("projects", updated);
                   }}
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
+                  <Trash2 className="w-4 h-4" />
                 </Button>
               </div>
             ))}
@@ -372,7 +376,7 @@ const CVForm = ({ data, onChange, type }: CVFormProps) => {
             <Button
               variant="outline"
               size="sm"
-              className="text-xs mb-2"
+              className="text-xs mb-4 border-dashed w-full"
               onClick={() => {
                 const updated = [...data.projects];
 
@@ -391,7 +395,7 @@ const CVForm = ({ data, onChange, type }: CVFormProps) => {
             </Button>
 
             {/* Points */}
-            <Label className="text-xs text-muted-foreground">
+            <Label className="text-xs text-muted-foreground mb-1.5 block font-medium">
               Points (one per line)
             </Label>
             <Textarea
@@ -434,11 +438,11 @@ const CVForm = ({ data, onChange, type }: CVFormProps) => {
 
       {/* Courses */}
       {type === "2page" && (
-        <section>
+        <section className="bg-card border border-border rounded-xl p-6 shadow-sm">
           <SectionHeader icon={BookOpen} title="Courses Undertaken" />
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label className="text-xs text-muted-foreground font-semibold">
+              <Label className="text-xs text-muted-foreground mb-1.5 block font-medium">
                 Core Courses (one per line)
               </Label>
               <Textarea
@@ -450,7 +454,7 @@ const CVForm = ({ data, onChange, type }: CVFormProps) => {
               />
             </div>
             <div>
-              <Label className="text-xs text-muted-foreground font-semibold">
+              <Label className="text-xs text-muted-foreground mb-1.5 block font-medium">
                 Breadth / Elective Courses (one per line)
               </Label>
               <Textarea
@@ -466,14 +470,14 @@ const CVForm = ({ data, onChange, type }: CVFormProps) => {
       )}
 
       {/* Positions of Responsibility */}
-      <section>
+      <section className="bg-card border border-border rounded-xl p-6 shadow-sm">
         <SectionHeader icon={Award} title="Positions of Responsibility" />
         {data.positions.map((pos, i) => (
-          <div key={i} className="mb-4 p-3 rounded-lg bg-muted/50 border border-border">
-            <div className="flex justify-between items-start mb-2">
+          <div key={i} className="mb-4 p-4 rounded-xl bg-background border border-border/60 shadow-sm">
+            <div className="flex justify-between items-start mb-4">
               <div className="grid grid-cols-2 gap-2 flex-1">
                 <div>
-                  <Label className="text-xs text-muted-foreground">Title</Label>
+                  <Label className="text-xs text-muted-foreground mb-1.5 block font-medium">Title</Label>
                   <Input value={pos.title} onChange={(e) => {
                     const updated = [...data.positions];
                     updated[i] = { ...pos, title: e.target.value };
@@ -481,7 +485,7 @@ const CVForm = ({ data, onChange, type }: CVFormProps) => {
                   }} />
                 </div>
                 <div>
-                  <Label className="text-xs text-muted-foreground">Duration</Label>
+                  <Label className="text-xs text-muted-foreground mb-1.5 block font-medium">Duration</Label>
                   <Input value={pos.duration} onChange={(e) => {
                     const updated = [...data.positions];
                     updated[i] = { ...pos, duration: e.target.value };
@@ -493,11 +497,11 @@ const CVForm = ({ data, onChange, type }: CVFormProps) => {
                 <Button variant="ghost" size="icon" className="h-9 w-9 text-muted-foreground hover:text-destructive shrink-0 ml-2" onClick={() => {
                   update("positions", data.positions.filter((_, j) => j !== i));
                 }}>
-                  <Trash2 className="w-3.5 h-3.5" />
+                  <Trash2 className="w-4 h-4" />
                 </Button>
               )}
             </div>
-            <Label className="text-xs text-muted-foreground">Points (one per line)</Label>
+            <Label className="text-xs text-muted-foreground mb-1.5 block font-medium">Points (one per line)</Label>
             <Textarea value={pos.points.join("\n")} rows={3} onChange={(e) => {
               const updated = [...data.positions];
               updated[i] = { ...pos, points: e.target.value.split("\n") };
@@ -505,7 +509,7 @@ const CVForm = ({ data, onChange, type }: CVFormProps) => {
             }} />
           </div>
         ))}
-        <Button variant="outline" size="sm" className="text-xs" onClick={() => {
+        <Button variant="outline" size="sm" className="w-full mt-2 text-xs border-dashed" onClick={() => {
           update("positions", [...data.positions, { title: "", duration: "", points: [""] }]);
         }}>
           <Plus className="w-3 h-3 mr-1" /> Add Position
@@ -513,14 +517,14 @@ const CVForm = ({ data, onChange, type }: CVFormProps) => {
       </section>
 
       {/* Extracurricular */}
-      <section>
+      <section className="bg-card border border-border rounded-xl p-6 shadow-sm">
         <SectionHeader icon={Heart} title="Extracurricular Activities" />
         {data.extracurricular.map((act, i) => (
-          <div key={i} className="mb-4 p-3 rounded-lg bg-muted/50 border border-border">
-            <div className="flex justify-between items-start mb-2">
+          <div key={i} className="mb-4 p-4 rounded-xl bg-background border border-border/60 shadow-sm">
+            <div className="flex justify-between items-start mb-4">
               <div className="grid grid-cols-2 gap-2 flex-1">
                 <div>
-                  <Label className="text-xs text-muted-foreground">Activity</Label>
+                  <Label className="text-xs text-muted-foreground mb-1.5 block font-medium">Activity</Label>
                   <Input value={act.title} onChange={(e) => {
                     const updated = [...data.extracurricular];
                     updated[i] = { ...act, title: e.target.value };
@@ -528,7 +532,7 @@ const CVForm = ({ data, onChange, type }: CVFormProps) => {
                   }} />
                 </div>
                 <div>
-                  <Label className="text-xs text-muted-foreground">Duration</Label>
+                  <Label className="text-xs text-muted-foreground mb-1.5 block font-medium">Duration</Label>
                   <Input value={act.duration} onChange={(e) => {
                     const updated = [...data.extracurricular];
                     updated[i] = { ...act, duration: e.target.value };
@@ -540,11 +544,11 @@ const CVForm = ({ data, onChange, type }: CVFormProps) => {
                 <Button variant="ghost" size="icon" className="h-9 w-9 text-muted-foreground hover:text-destructive shrink-0 ml-2" onClick={() => {
                   update("extracurricular", data.extracurricular.filter((_, j) => j !== i));
                 }}>
-                  <Trash2 className="w-3.5 h-3.5" />
+                  <Trash2 className="w-4 h-4" />
                 </Button>
               )}
             </div>
-            <Label className="text-xs text-muted-foreground">Points (one per line)</Label>
+            <Label className="text-xs text-muted-foreground mb-1.5 block font-medium">Points (one per line)</Label>
             <Textarea value={act.points.join("\n")} rows={3} onChange={(e) => {
               const updated = [...data.extracurricular];
               updated[i] = { ...act, points: e.target.value.split("\n") };
@@ -552,7 +556,7 @@ const CVForm = ({ data, onChange, type }: CVFormProps) => {
             }} />
           </div>
         ))}
-        <Button variant="outline" size="sm" className="text-xs" onClick={() => {
+        <Button variant="outline" size="sm" className="w-full mt-2 text-xs border-dashed" onClick={() => {
           update("extracurricular", [...data.extracurricular, { title: "", duration: "", points: [""] }]);
         }}>
           <Plus className="w-3 h-3 mr-1" /> Add Activity
