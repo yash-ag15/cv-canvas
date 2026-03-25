@@ -1,123 +1,177 @@
-import { useState, useMemo, useCallback } from "react";
-import { FileText, Files, Sparkles } from "lucide-react";
+import { useState, useCallback, useRef, useEffect } from "react";
+import { FileText, Files, Sparkles, Printer, Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { toast } from "sonner";
 import CVForm from "@/components/CVForm";
-import CVPreview from "@/components/CVPreview";
+import CVPreview, {
+  OnePagePreview,
+  TwoPagePreview,
+} from "@/components/CVPreview";
 import {
   defaultOnePageData,
   defaultTwoPageData,
   type CVData,
 } from "@/data/cvTypes";
-import {
-  generateOnePageLatex,
-  generateTwoPageLatex,
-} from "@/data/latexGenerator";
 
 const tabs = [
   { id: "1page" as const, label: "1 Page CV", icon: FileText },
   { id: "2page" as const, label: "2 Page CV", icon: Files },
 ];
 
+const STORAGE_KEYS = { "1page": "cv_one_page_data", "2page": "cv_two_page_data" } as const;
+
+function loadFromStorage<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 const Index = () => {
   const [activeTab, setActiveTab] = useState<"1page" | "2page">("1page");
-  const [onePageData, setOnePageData] = useState<CVData>(defaultOnePageData);
-  const [twoPageData, setTwoPageData] = useState<CVData>(defaultTwoPageData);
-  const [copied, setCopied] = useState(false);
-  const [rightView, setRightView] = useState<"code" | "preview">("preview");
+  const [onePageData, setOnePageData] = useState<CVData>(() =>
+    loadFromStorage(STORAGE_KEYS["1page"], defaultOnePageData)
+  );
+  const [twoPageData, setTwoPageData] = useState<CVData>(() =>
+    loadFromStorage(STORAGE_KEYS["2page"], defaultTwoPageData)
+  );
+  const printRef = useRef<HTMLDivElement>(null);
+
+  // Persist on every change
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEYS["1page"], JSON.stringify(onePageData));
+  }, [onePageData]);
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEYS["2page"], JSON.stringify(twoPageData));
+  }, [twoPageData]);
 
   const currentData = activeTab === "1page" ? onePageData : twoPageData;
   const setCurrentData =
     activeTab === "1page" ? setOnePageData : setTwoPageData;
 
-  const latex = useMemo(() => {
-    return activeTab === "1page"
-      ? generateOnePageLatex(onePageData)
-      : generateTwoPageLatex(twoPageData);
-  }, [activeTab, onePageData, twoPageData]);
+  const handleClear = useCallback(() => {
+    if (!window.confirm("Clear all data for this CV? This cannot be undone.")) return;
+    if (activeTab === "1page") {
+      setOnePageData(defaultOnePageData);
+      localStorage.removeItem(STORAGE_KEYS["1page"]);
+    } else {
+      setTwoPageData(defaultTwoPageData);
+      localStorage.removeItem(STORAGE_KEYS["2page"]);
+    }
+    toast.success("CV data cleared.");
+  }, [activeTab]);
 
-  const lineCount = latex.split("\n").length;
+  const handlePrint = useCallback(() => {
+    if (!printRef.current) return;
 
-  const handleCopy = useCallback(async () => {
-    await navigator.clipboard.writeText(latex);
-    setCopied(true);
-    toast.success("LaTeX code copied to clipboard!");
-    setTimeout(() => setCopied(false), 2000);
-  }, [latex]);
+    const content = printRef.current.innerHTML;
+    const win = window.open("", "_blank", "width=900,height=700");
+    if (!win) {
+      toast.error("Allow popups to enable PDF printing");
+      return;
+    }
 
-  const handleDownload = useCallback(() => {
-    const blob = new Blob([latex], { type: "text/plain" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${activeTab === "1page" ? "one_page" : "two_page"}_cv.tex`;
-    a.click();
-    URL.revokeObjectURL(url);
-    toast.success("LaTeX file downloaded!");
-  }, [latex, activeTab]);
+    win.document.write(`<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>${activeTab === "1page" ? "One Page" : "Two Page"} CV</title>
+  <style>
+    @page { size: A4 portrait; margin: 0; }
+    html, body { margin: 0; padding: 0; background: white; width: 210mm; }
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; box-shadow: none !important; }
+    .cv-page { height: 297mm; min-height: unset !important; overflow: hidden; }
+    .cv-page-break { page-break-after: always; break-after: page; }
+    .cv-pages-wrapper { gap: 0 !important; }
+  </style>
+</head>
+<body>${content}
+<script>
+  window.addEventListener('load', function() {
+    window.focus();
+    window.print();
+    window.close();
+  });
+<\/script>
+</body>
+</html>`);
+    win.document.close();
+  }, [activeTab]);
+
 
   return (
     <div className="min-h-screen bg-background">
+      {/* Hidden unscaled CV for printing */}
+      <div
+        ref={printRef}
+        style={{
+          position: "absolute",
+          visibility: "hidden",
+          pointerEvents: "none",
+          top: 0,
+          left: 0,
+          zIndex: -1,
+        }}
+        aria-hidden="true"
+      >
+        {activeTab === "1page" ? (
+          <OnePagePreview data={onePageData} />
+        ) : (
+          <TwoPagePreview data={twoPageData} />
+        )}
+      </div>
       {/* Hero */}
-      <section className="relative py-16 px-4 text-center overflow-hidden">
+      <section className="relative py-6 px-4 text-center overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-b from-primary/5 to-transparent pointer-events-none" />
         <div className="relative max-w-3xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 text-primary text-sm font-medium mb-5">
-            <Sparkles className="w-4 h-4" />
-            LaTeX CV Generator
-          </div>
-          <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-foreground mb-3">
+          <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-foreground">
             Craft Your Perfect <span className="text-primary">Academic CV</span>
           </h1>
-          <p className="text-base text-muted-foreground max-w-xl mx-auto mb-6">
-            Fill in the form on the left — the LaTeX code updates live on the
-            right. Copy or download the{" "}
-            <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">
-              .tex
-            </code>{" "}
-            file and compile on{" "}
-            <a
-              href="https://www.overleaf.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-primary underline underline-offset-2"
-            >
-              Overleaf
-            </a>
-            .
-          </p>
-
-          {/* Steps */}
-          <div className="flex flex-wrap justify-center gap-4 text-xs text-muted-foreground">
-            <span className="bg-muted px-3 py-1.5 rounded-full">
-              1. Fill your details
-            </span>
-            <span className="bg-muted px-3 py-1.5 rounded-full">
-              2. Copy LaTeX or Download .tex
-            </span>
-            <span className="bg-muted px-3 py-1.5 rounded-full">
-              3. Compile on Overleaf
-            </span>
-          </div>
         </div>
       </section>
 
       {/* Tabs */}
       <div className="max-w-[1400px] mx-auto px-4">
-        <div className="flex gap-1 mb-4 border-b border-border">
-          {tabs.map((tab) => {
-            const Icon = tab.icon;
-            const isActive = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`section-tab flex items-center gap-2 ${isActive ? "section-tab-active" : "section-tab-inactive"}`}
-              >
-                <Icon className="w-4 h-4" />
-                {tab.label}
-              </button>
-            );
-          })}
+        <div className="flex items-center justify-between mb-4 border-b border-border">
+          <div className="flex gap-1">
+            {tabs.map((tab) => {
+              const Icon = tab.icon;
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`section-tab flex items-center gap-2 ${isActive ? "section-tab-active" : "section-tab-inactive"}`}
+                >
+                  <Icon className="w-4 h-4" />
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+          <div className="flex items-center gap-2 mb-1">
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button onClick={handleClear} size="sm" variant="outline" className="gap-1.5 text-muted-foreground">
+                    <Trash2 className="w-3.5 h-3.5" />
+                    Clear
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent side="bottom" className="max-w-[220px] text-center">
+                  Deletes all your filled-in details for this CV — including anything you've saved. Can't be undone.
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+            <Button onClick={handlePrint} size="sm" className="gap-1.5">
+              <Printer className="w-3.5 h-3.5" />
+              Download PDF
+            </Button>
+          </div>
         </div>
       </div>
 
@@ -132,7 +186,7 @@ const Index = () => {
                 Form Editor — Fill your details
               </span>
             </div>
-            <div className="max-h-[75vh] overflow-y-auto">
+            <div className="h-[82vh] overflow-y-auto">
               <CVForm
                 data={currentData}
                 onChange={setCurrentData}
@@ -141,33 +195,14 @@ const Index = () => {
             </div>
           </div>
 
-          {/* RIGHT: LaTeX Code */}
+          {/* RIGHT: Preview */}
           <div className="rounded-xl border border-border overflow-hidden shadow-sm">
             <div className="px-4 py-2 bg-muted border-b border-border">
-              <span className="text-xs font-mono text-muted-foreground">
-                CV Preview
-              </span>
+              <span className="text-xs font-mono text-muted-foreground">CV Preview</span>
             </div>
 
-            {/* Content */}
-            <div className="max-h-[75vh] overflow-y-auto">
-              {rightView === "preview" ? (
-                <CVPreview data={currentData} type={activeTab} />
-              ) : (
-                <div className="flex">
-                  <div
-                    className="select-none text-right pr-3 pl-3 py-4 text-xs font-mono leading-relaxed bg-editor-gutter text-muted-foreground border-r border-border"
-                    aria-hidden="true"
-                  >
-                    {Array.from({ length: lineCount }, (_, i) => (
-                      <div key={i}>{i + 1}</div>
-                    ))}
-                  </div>
-                  <pre className="flex-1 p-4 text-xs font-mono leading-relaxed bg-editor text-foreground overflow-x-auto whitespace-pre">
-                    {latex}
-                  </pre>
-                </div>
-              )}
+            <div className="h-[82vh] overflow-y-auto">
+              <CVPreview data={currentData} type={activeTab} />
             </div>
           </div>
         </div>

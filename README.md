@@ -1,3 +1,3 @@
-# Welcome to your Lovable project
+# CV Canvas
 
-TODO: Document your project here
+Browser-based academic CV builder with live LaTeX preview and export.

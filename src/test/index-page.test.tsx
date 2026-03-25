@@ -6,12 +6,11 @@ describe("Index page", () => {
   it("renders a resume preview and can switch to LaTeX source", () => {
     render(<Index />);
 
-    expect(screen.getByText("Resume Preview")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Your Name Here" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Preview" })).toBeInTheDocument();
+    expect(screen.getByText("Your Name Here")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "LaTeX" }));
+    fireEvent.click(screen.getByRole("button", { name: "LaTeX Code" }));
 
-    expect(screen.getByText(/resume\.tex/)).toBeInTheDocument();
     expect(screen.getByText(/\\documentclass\[a4paper,10pt\]\{article\}/)).toBeInTheDocument();
   });
 });

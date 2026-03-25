@@ -23,43 +23,42 @@ const SectionTitle = ({ children }: { children: React.ReactNode }) => (
   </div>
 );
 
-const BulletList = ({ items }: { items: string[] }) => (
-  <ul
-    style={{
-      margin: "2pt 0 0 0",
-      paddingLeft: "18pt",
-      listStyleType: "disc",
-    }}
-  >
-    {items.filter(Boolean).map((item, i) => (
-      <li key={i} style={{ marginBottom: "1pt", lineHeight: 1.35 }}>
-        {item}
-      </li>
-    ))}
-  </ul>
-);
+const BulletList = ({ items }: { items: string[] }) => {
+  const filtered = items.filter(Boolean);
+  if (!filtered.length) return null;
+  return (
+    <ul style={{ margin: "2pt 0 0 0", paddingLeft: "18pt", listStyleType: "disc" }}>
+      {filtered.map((item, i) => (
+        <li key={i} style={{ marginBottom: "1pt", lineHeight: 1.35 }}>{item}</li>
+      ))}
+    </ul>
+  );
+};
 
 const PageContainer = ({
   children,
   pageNumber,
   totalPages,
+  breakAfter = false,
 }: {
   children: React.ReactNode;
   pageNumber?: number;
   totalPages?: number;
+  breakAfter?: boolean;
 }) => (
   <div
+    className={`cv-page${breakAfter ? " cv-page-break" : ""}`}
     style={{
       width: "210mm",
       minHeight: "297mm",
-      padding: "0.6in 0.7in",
+      padding: "0.6in 0.7in", // Reverted back to original padding
       backgroundColor: "#fff",
       color: "#000",
       fontFamily: "'Georgia', 'Times New Roman', 'CMU Serif', serif",
       fontSize: "10pt",
       lineHeight: 1.35,
       position: "relative",
-      boxShadow: "0 4px 24px rgba(0,0,0,0.15), 0 1px 4px rgba(0,0,0,0.08)",
+      boxShadow: "0 2px 12px rgba(0,0,0,0.12), 0 1px 3px rgba(0,0,0,0.08)",
       boxSizing: "border-box",
     }}
   >
@@ -96,7 +95,6 @@ const Header = ({ data }: { data: CVData }) => (
         display: "flex",
         alignItems: "flex-start",
         marginRight: "14pt",
-
       }}
     >
       <img
@@ -150,21 +148,13 @@ const Header = ({ data }: { data: CVData }) => (
         lineHeight: 1.25, // 🔥 match left
       }}
     >
-      <div style={{ fontWeight: 700 }}>
-        Enrollment No.: {data.enrollmentNo}
-      </div>
-      <div style={{ fontWeight: 700 }}>
-        Department : {data.department}
-      </div>
-      <div style={{ fontWeight: 700 }}>
-        Gender : {data.gender}
-      </div>
+      <div style={{ fontWeight: 700 }}>Enrollment No.: {data.enrollmentNo}</div>
+      <div style={{ fontWeight: 700 }}>Department : {data.department}</div>
+      <div style={{ fontWeight: 700 }}>Gender : {data.gender}</div>
       <div style={{ fontWeight: 700 }}>
         Specialization : {data.specialization}
       </div>
-      <div style={{ fontWeight: 700 }}>
-        Mobile # : {data.mobile}
-      </div>
+      <div style={{ fontWeight: 700 }}>Mobile # : {data.mobile}</div>
     </div>
   </div>
 );
@@ -211,7 +201,7 @@ const EducationTable = ({ education }: { education: CVData["education"] }) => (
 );
 
 const ExperienceBlock = ({ entries }: { entries: CVData["experience"] }) =>
-  entries.map((exp, i) => (
+  entries.filter(exp => exp.company).map((exp, i) => (
     <div key={i} style={{ marginBottom: "6pt" }}>
       <div style={{ display: "flex", justifyContent: "space-between" }}>
         <span style={{ fontWeight: 700 }}>{exp.company}</span>
@@ -225,9 +215,8 @@ const ExperienceBlock = ({ entries }: { entries: CVData["experience"] }) =>
   ));
 
 const ProjectBlock = ({ projects }) =>
-  projects.map((proj, i) => (
+  projects.filter(proj => proj.title).map((proj, i) => (
     <div key={i} style={{ marginBottom: "6pt" }}>
-      
       {/* Title + Date */}
       <div style={{ display: "flex", justifyContent: "space-between" }}>
         <span style={{ fontWeight: 700 }}>{proj.title}</span>
@@ -247,7 +236,7 @@ const ProjectBlock = ({ projects }) =>
         <div style={{ fontSize: "9.5pt" }}>
           <span style={{ fontWeight: 700 }}>GitHub: </span>
           {proj.githubLinks
-            .filter(r => r.url)
+            .filter((r) => r.url)
             .map((repo, i, arr) => (
               <span key={i}>
                 <a
@@ -276,7 +265,7 @@ const PositionBlock = ({
 }: {
   entries: { title: string; duration: string; points: string[] }[];
 }) =>
-  entries.map((pos, i) => (
+  entries.filter(pos => pos.title).map((pos, i) => (
     <div key={i} style={{ marginBottom: "6pt" }}>
       <div style={{ display: "flex", justifyContent: "space-between" }}>
         <span style={{ fontWeight: 700 }}>{pos.title}</span>
@@ -296,27 +285,35 @@ const SkillsList = ({
   <ul
     style={{ margin: "2pt 0 0 0", paddingLeft: "18pt", listStyleType: "disc" }}
   >
-    <li style={{ marginBottom: "1pt", lineHeight: 1.35 }}>
-      <span style={{ fontWeight: 700 }}>Operating Systems</span> : {skills.os}
-    </li>
-    <li style={{ marginBottom: "1pt", lineHeight: 1.35 }}>
-      <span style={{ fontWeight: 700 }}>
-        {type === "2page" ? "Programming Skills" : "Programming Skills"}
-      </span>{" "}
-      : {skills.programming}
-    </li>
-    <li style={{ marginBottom: "1pt", lineHeight: 1.35 }}>
-      <span style={{ fontWeight: 700 }}>
-        {type === "2page" ? "Web Technologies" : "Web Designing"}
-      </span>{" "}
-      : {skills.web}
-    </li>
-    <li style={{ marginBottom: "1pt", lineHeight: 1.35 }}>
-      <span style={{ fontWeight: 700 }}>
-        {type === "2page" ? "Tools" : "Software Skills"}
-      </span>{" "}
-      : {skills.software}
-    </li>
+    {skills.os && (
+      <li style={{ marginBottom: "1pt", lineHeight: 1.35 }}>
+        <span style={{ fontWeight: 700 }}>Operating Systems</span> : {skills.os}
+      </li>
+    )}
+    {skills.programming && (
+      <li style={{ marginBottom: "1pt", lineHeight: 1.35 }}>
+        <span style={{ fontWeight: 700 }}>
+          {type === "2page" ? "Programming Skills" : "Programming Skills"}
+        </span>{" "}
+        : {skills.programming}
+      </li>
+    )}
+    {skills.web && (
+      <li style={{ marginBottom: "1pt", lineHeight: 1.35 }}>
+        <span style={{ fontWeight: 700 }}>
+          {type === "2page" ? "Web Technologies" : "Web Designing"}
+        </span>{" "}
+        : {skills.web}
+      </li>
+    )}
+    {skills.software && (
+      <li style={{ marginBottom: "1pt", lineHeight: 1.35 }}>
+        <span style={{ fontWeight: 700 }}>
+          {type === "2page" ? "Tools" : "Software Skills"}
+        </span>{" "}
+        : {skills.software}
+      </li>
+    )}
   </ul>
 );
 
@@ -358,166 +355,228 @@ const CoursesBlock = ({
 );
 
 /* ======================== 1-PAGE CV ======================== */
-const OnePagePreview = ({ data }: { data: CVData }) => (
+export const OnePagePreview = ({ data }: { data: CVData }) => (
   <PageContainer>
     <Header data={data} />
-    <SectionTitle>Education</SectionTitle>
-    <EducationTable education={data.education} />
+    
+    {data.education && data.education.length > 0 && (
+      <>
+        <SectionTitle>Education</SectionTitle>
+        <EducationTable education={data.education} />
+      </>
+    )}
 
-    <SectionTitle>Scholastic Achievements</SectionTitle>
-    <BulletList items={data.achievements} />
+    {data.achievements && data.achievements.filter(Boolean).length > 0 && (
+      <>
+        <SectionTitle>Scholastic Achievements</SectionTitle>
+        <BulletList items={data.achievements} />
+      </>
+    )}
 
-    <SectionTitle>Work Experience</SectionTitle>
-    <ExperienceBlock entries={data.experience} />
+    {data.experience && data.experience.length > 0 && (
+      <>
+        <SectionTitle>Work Experience</SectionTitle>
+        <ExperienceBlock entries={data.experience} />
+      </>
+    )}
 
-    <SectionTitle>Projects</SectionTitle>
-    <ProjectBlock projects={data.projects} />
+    {data.projects && data.projects.length > 0 && (
+      <>
+        <SectionTitle>Projects</SectionTitle>
+        <ProjectBlock projects={data.projects} />
+      </>
+    )}
 
-    <SectionTitle>Platforms Worked</SectionTitle>
-    <SkillsList skills={data.skills} type="1page" />
+    {(data.skills.os || data.skills.programming || data.skills.web || data.skills.software) && (
+      <>
+        <SectionTitle>Platforms Worked</SectionTitle>
+        <SkillsList skills={data.skills} type="1page" />
+      </>
+    )}
 
+    {data.positions && data.positions.length > 0 && (
+      <>
+        <SectionTitle>Positions of Responsibility</SectionTitle>
+        <PositionBlock entries={data.positions} />
+      </>
+    )}
 
-
-    <SectionTitle>Positions of Responsibility</SectionTitle>
-    <PositionBlock entries={data.positions} />
-
-    <SectionTitle>Extracurricular Activities</SectionTitle>
-    <PositionBlock entries={data.extracurricular} />
+    {data.extracurricular && data.extracurricular.length > 0 && (
+      <>
+        <SectionTitle>Extracurricular Activities</SectionTitle>
+        <PositionBlock entries={data.extracurricular} />
+      </>
+    )}
   </PageContainer>
 );
 
 /* ======================== 2-PAGE CV ======================== */
-const TwoPagePreview = ({ data }: { data: CVData }) => (
-  <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
+export const TwoPagePreview = ({ data }: { data: CVData }) => (
+  <div className="cv-pages-wrapper" style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
     {/* Page 1 */}
-    <PageContainer pageNumber={1} totalPages={2}>
+    <PageContainer pageNumber={1} totalPages={2} breakAfter={true}>
       <Header data={data} />
 
-      <SectionTitle>Academic Details</SectionTitle>
-      <EducationTable education={data.education} />
+      {data.education && data.education.length > 0 && (
+        <>
+          <SectionTitle>Academic Details</SectionTitle>
+          <EducationTable education={data.education} />
+        </>
+      )}
 
-      <SectionTitle>Scholastic Achievements</SectionTitle>
-      <BulletList items={data.achievements} />
+      {data.achievements && data.achievements.filter(Boolean).length > 0 && (
+        <>
+          <SectionTitle>Scholastic Achievements</SectionTitle>
+          <BulletList items={data.achievements} />
+        </>
+      )}
 
-     {/* Academic Projects */}
-{data.projects.some(p => p.type === "academic") && (
-  <>
-    <SectionTitle>Academic Projects</SectionTitle>
-    {data.projects
-      .filter(p => p.type === "academic")
-      .map((proj, i) => (
-        <div key={i} style={{ marginBottom: "6pt" }}>
-          <div style={{ display: "flex", justifyContent: "space-between" }}>
-            <span style={{ fontWeight: 700 }}>{proj.title}</span>
-            <span>{proj.date}</span>
-          </div>
+      {/* Academic Projects */}
+      {data.projects.some((p) => p.type === "academic") && (
+        <>
+          <SectionTitle>Academic Projects</SectionTitle>
+          {data.projects
+            .filter((p) => p.type === "academic")
+            .map((proj, i) => (
+              <div key={i} style={{ marginBottom: "6pt" }}>
+                <div
+                  style={{ display: "flex", justifyContent: "space-between" }}
+                >
+                  <span style={{ fontWeight: 700 }}>{proj.title}</span>
+                  <span>{proj.date}</span>
+                </div>
 
-          {/* Tech Stack */}
-          {proj.techStack && (
-            <div style={{ fontSize: "9.5pt" }}>
-              <span style={{ fontWeight: 700 }}>Tech Stack: </span>
-              {proj.techStack}
-            </div>
-          )}
+                {/* Tech Stack */}
+                {proj.techStack && (
+                  <div style={{ fontSize: "9.5pt" }}>
+                    <span style={{ fontWeight: 700 }}>Tech Stack: </span>
+                    {proj.techStack}
+                  </div>
+                )}
 
-          {/* GitHub */}
-          {proj.githubLinks && proj.githubLinks.some(r => r.url) && (
-            <div style={{ fontSize: "9.5pt" }}>
-              <span style={{ fontWeight: 700 }}>GitHub: </span>
-              {proj.githubLinks
-                .filter(r => r.url)
-                .map((repo, i, arr) => (
-                  <span key={i}>
-                    <a
-                      href={repo.url}
-                      style={{ color: "#0000EE", textDecoration: "underline" }}
-                      target="_blank"
-                    >
-                      {repo.label || "Repo"}
-                    </a>
-                    {i !== arr.length - 1 && " | "}
-                  </span>
-                ))}
-            </div>
-          )}
+                {/* GitHub */}
+                {proj.githubLinks && proj.githubLinks.some((r) => r.url) && (
+                  <div style={{ fontSize: "9.5pt" }}>
+                    <span style={{ fontWeight: 700 }}>GitHub: </span>
+                    {proj.githubLinks
+                      .filter((r) => r.url)
+                      .map((repo, i, arr) => (
+                        <span key={i}>
+                          <a
+                            href={repo.url}
+                            style={{
+                              color: "#0000EE",
+                              textDecoration: "underline",
+                            }}
+                            target="_blank"
+                          >
+                            {repo.label || "Repo"}
+                          </a>
+                          {i !== arr.length - 1 && " | "}
+                        </span>
+                      ))}
+                  </div>
+                )}
 
-          <BulletList items={proj.points} />
-        </div>
-      ))}
-  </>
-)}
+                <BulletList items={proj.points} />
+              </div>
+            ))}
+        </>
+      )}
 
-{/* Technical Projects */}
-{data.projects.some(p => p.type === "technical") && (
-  <>
-    <SectionTitle>Technical Projects</SectionTitle>
-    {data.projects
-      .filter(p => p.type === "technical")
-      .map((proj, i) => (
-        <div key={i} style={{ marginBottom: "6pt" }}>
-          <div style={{ display: "flex", justifyContent: "space-between" }}>
-            <span style={{ fontWeight: 700 }}>{proj.title}</span>
-            <span>{proj.date}</span>
-          </div>
+      {/* Technical Projects */}
+      {data.projects.some((p) => p.type === "technical") && (
+        <>
+          <SectionTitle>Technical Projects</SectionTitle>
+          {data.projects
+            .filter((p) => p.type === "technical")
+            .map((proj, i) => (
+              <div key={i} style={{ marginBottom: "6pt" }}>
+                <div
+                  style={{ display: "flex", justifyContent: "space-between" }}
+                >
+                  <span style={{ fontWeight: 700 }}>{proj.title}</span>
+                  <span>{proj.date}</span>
+                </div>
 
-          {/* Tech Stack */}
-          {proj.techStack && (
-            <div style={{ fontSize: "9.5pt" }}>
-              <span style={{ fontWeight: 700 }}>Tech Stack: </span>
-              {proj.techStack}
-            </div>
-          )}
+                {/* Tech Stack */}
+                {proj.techStack && (
+                  <div style={{ fontSize: "9.5pt" }}>
+                    <span style={{ fontWeight: 700 }}>Tech Stack: </span>
+                    {proj.techStack}
+                  </div>
+                )}
 
-          {/* GitHub */}
-          {proj.githubLinks && proj.githubLinks.some(r => r.url) && (
-            <div style={{ fontSize: "9.5pt" }}>
-              <span style={{ fontWeight: 700 }}>GitHub: </span>
-              {proj.githubLinks
-                .filter(r => r.url)
-                .map((repo, i, arr) => (
-                  <span key={i}>
-                    <a
-                      href={repo.url}
-                      style={{ color: "#0000EE", textDecoration: "underline" }}
-                      target="_blank"
-                    >
-                      {repo.label || "Repo"}
-                    </a>
-                    {i !== arr.length - 1 && " | "}
-                  </span>
-                ))}
-            </div>
-          )}
+                {/* GitHub */}
+                {proj.githubLinks && proj.githubLinks.some((r) => r.url) && (
+                  <div style={{ fontSize: "9.5pt" }}>
+                    <span style={{ fontWeight: 700 }}>GitHub: </span>
+                    {proj.githubLinks
+                      .filter((r) => r.url)
+                      .map((repo, i, arr) => (
+                        <span key={i}>
+                          <a
+                            href={repo.url}
+                            style={{
+                              color: "#0000EE",
+                              textDecoration: "underline",
+                            }}
+                            target="_blank"
+                          >
+                            {repo.label || "Repo"}
+                          </a>
+                          {i !== arr.length - 1 && " | "}
+                        </span>
+                      ))}
+                  </div>
+                )}
 
-          <BulletList items={proj.points} />
-        </div>
-      ))}
-  </>
-)}
+                <BulletList items={proj.points} />
+              </div>
+            ))}
+        </>
+      )}
 
-      <SectionTitle>
-        Platforms, Languages, Technologies &amp; Tools Worked
-      </SectionTitle>
-      <SkillsList skills={data.skills} type="2page" />
+      {(data.skills.os || data.skills.programming || data.skills.web || data.skills.software) && (
+        <>
+          <SectionTitle>
+            Platforms, Languages, Technologies &amp; Tools Worked
+          </SectionTitle>
+          <SkillsList skills={data.skills} type="2page" />
+        </>
+      )}
     </PageContainer>
 
     {/* Page 2 */}
     <PageContainer pageNumber={2} totalPages={2}>
-      <SectionTitle>Courses Undertaken</SectionTitle>
-      <CoursesBlock
-        core={data.coreCourses}
-        breadth={data.breadthCourses}
-        type="2page"
-      />
-      <div style={{ marginTop: "4pt", fontSize: "9pt", fontStyle: "italic" }}>
-        * Courses marked are ongoing in current semester
-      </div>
+      {((data.coreCourses && data.coreCourses.filter(Boolean).length > 0) || 
+        (data.breadthCourses && data.breadthCourses.filter(Boolean).length > 0)) && (
+        <>
+          <SectionTitle>Courses Undertaken</SectionTitle>
+          <CoursesBlock
+            core={data.coreCourses}
+            breadth={data.breadthCourses}
+            type="2page"
+          />
+          <div style={{ marginTop: "4pt", fontSize: "9pt", fontStyle: "italic" }}>
+            * Courses marked are ongoing in current semester
+          </div>
+        </>
+      )}
 
-      <SectionTitle>Positions of Responsibility</SectionTitle>
-      <PositionBlock entries={data.positions} />
+      {data.positions && data.positions.length > 0 && (
+        <>
+          <SectionTitle>Positions of Responsibility</SectionTitle>
+          <PositionBlock entries={data.positions} />
+        </>
+      )}
 
-      <SectionTitle>Extracurricular Activities</SectionTitle>
-      <PositionBlock entries={data.extracurricular} />
+      {data.extracurricular && data.extracurricular.length > 0 && (
+        <>
+          <SectionTitle>Extracurricular Activities</SectionTitle>
+          <PositionBlock entries={data.extracurricular} />
+        </>
+      )}
     </PageContainer>
   </div>
 );
@@ -526,19 +585,21 @@ const CVPreview = ({ data, type }: CVPreviewProps) => {
   return (
     <div
       style={{
-        backgroundColor: "#525659",
-        padding: "24px",
+        background: "hsl(220 20% 94%)",
+        backgroundImage: "radial-gradient(circle, hsl(220 15% 78%) 1px, transparent 1px)",
+        backgroundSize: "20px 20px",
+        padding: "28px",
+        paddingBottom: "20px",
         display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
+        justifyContent: "center",
         minHeight: "100%",
       }}
     >
+      {/* Container sized to the visual (scaled) dimensions — no extra scroll space */}
       <div
         style={{
-          transform: "scale(0.55)",
-          transformOrigin: "top center",
-          marginBottom: "-40%",
+          width: "210mm",
+          zoom: 0.65,
         }}
       >
         {type === "1page" ? (
