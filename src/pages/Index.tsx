@@ -210,6 +210,7 @@ const Index = () => {
 
       {/* Footer */}
       <footer className="border-t border-border py-6 text-center text-xs text-muted-foreground">
+        Made by{" "}
         <a
           href="https://www.linkedin.com/in/yash-agrawal15/"
           target="_blank"
