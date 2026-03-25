@@ -23,21 +23,17 @@ const SectionTitle = ({ children }: { children: React.ReactNode }) => (
   </div>
 );
 
-const BulletList = ({ items }: { items: string[] }) => (
-  <ul
-    style={{
-      margin: "2pt 0 0 0",
-      paddingLeft: "18pt",
-      listStyleType: "disc",
-    }}
-  >
-    {items.filter(Boolean).map((item, i) => (
-      <li key={i} style={{ marginBottom: "1pt", lineHeight: 1.35 }}>
-        {item}
-      </li>
-    ))}
-  </ul>
-);
+const BulletList = ({ items }: { items: string[] }) => {
+  const filtered = items.filter(Boolean);
+  if (!filtered.length) return null;
+  return (
+    <ul style={{ margin: "2pt 0 0 0", paddingLeft: "18pt", listStyleType: "disc" }}>
+      {filtered.map((item, i) => (
+        <li key={i} style={{ marginBottom: "1pt", lineHeight: 1.35 }}>{item}</li>
+      ))}
+    </ul>
+  );
+};
 
 const PageContainer = ({
   children,
@@ -205,7 +201,7 @@ const EducationTable = ({ education }: { education: CVData["education"] }) => (
 );
 
 const ExperienceBlock = ({ entries }: { entries: CVData["experience"] }) =>
-  entries.map((exp, i) => (
+  entries.filter(exp => exp.company).map((exp, i) => (
     <div key={i} style={{ marginBottom: "6pt" }}>
       <div style={{ display: "flex", justifyContent: "space-between" }}>
         <span style={{ fontWeight: 700 }}>{exp.company}</span>
@@ -219,7 +215,7 @@ const ExperienceBlock = ({ entries }: { entries: CVData["experience"] }) =>
   ));
 
 const ProjectBlock = ({ projects }) =>
-  projects.map((proj, i) => (
+  projects.filter(proj => proj.title).map((proj, i) => (
     <div key={i} style={{ marginBottom: "6pt" }}>
       {/* Title + Date */}
       <div style={{ display: "flex", justifyContent: "space-between" }}>
@@ -269,7 +265,7 @@ const PositionBlock = ({
 }: {
   entries: { title: string; duration: string; points: string[] }[];
 }) =>
-  entries.map((pos, i) => (
+  entries.filter(pos => pos.title).map((pos, i) => (
     <div key={i} style={{ marginBottom: "6pt" }}>
       <div style={{ display: "flex", justifyContent: "space-between" }}>
         <span style={{ fontWeight: 700 }}>{pos.title}</span>
@@ -289,27 +285,35 @@ const SkillsList = ({
   <ul
     style={{ margin: "2pt 0 0 0", paddingLeft: "18pt", listStyleType: "disc" }}
   >
-    <li style={{ marginBottom: "1pt", lineHeight: 1.35 }}>
-      <span style={{ fontWeight: 700 }}>Operating Systems</span> : {skills.os}
-    </li>
-    <li style={{ marginBottom: "1pt", lineHeight: 1.35 }}>
-      <span style={{ fontWeight: 700 }}>
-        {type === "2page" ? "Programming Skills" : "Programming Skills"}
-      </span>{" "}
-      : {skills.programming}
-    </li>
-    <li style={{ marginBottom: "1pt", lineHeight: 1.35 }}>
-      <span style={{ fontWeight: 700 }}>
-        {type === "2page" ? "Web Technologies" : "Web Designing"}
-      </span>{" "}
-      : {skills.web}
-    </li>
-    <li style={{ marginBottom: "1pt", lineHeight: 1.35 }}>
-      <span style={{ fontWeight: 700 }}>
-        {type === "2page" ? "Tools" : "Software Skills"}
-      </span>{" "}
-      : {skills.software}
-    </li>
+    {skills.os && (
+      <li style={{ marginBottom: "1pt", lineHeight: 1.35 }}>
+        <span style={{ fontWeight: 700 }}>Operating Systems</span> : {skills.os}
+      </li>
+    )}
+    {skills.programming && (
+      <li style={{ marginBottom: "1pt", lineHeight: 1.35 }}>
+        <span style={{ fontWeight: 700 }}>
+          {type === "2page" ? "Programming Skills" : "Programming Skills"}
+        </span>{" "}
+        : {skills.programming}
+      </li>
+    )}
+    {skills.web && (
+      <li style={{ marginBottom: "1pt", lineHeight: 1.35 }}>
+        <span style={{ fontWeight: 700 }}>
+          {type === "2page" ? "Web Technologies" : "Web Designing"}
+        </span>{" "}
+        : {skills.web}
+      </li>
+    )}
+    {skills.software && (
+      <li style={{ marginBottom: "1pt", lineHeight: 1.35 }}>
+        <span style={{ fontWeight: 700 }}>
+          {type === "2page" ? "Tools" : "Software Skills"}
+        </span>{" "}
+        : {skills.software}
+      </li>
+    )}
   </ul>
 );
 
@@ -354,26 +358,55 @@ const CoursesBlock = ({
 export const OnePagePreview = ({ data }: { data: CVData }) => (
   <PageContainer>
     <Header data={data} />
-    <SectionTitle>Education</SectionTitle>
-    <EducationTable education={data.education} />
+    
+    {data.education && data.education.length > 0 && (
+      <>
+        <SectionTitle>Education</SectionTitle>
+        <EducationTable education={data.education} />
+      </>
+    )}
 
-    <SectionTitle>Scholastic Achievements</SectionTitle>
-    <BulletList items={data.achievements} />
+    {data.achievements && data.achievements.filter(Boolean).length > 0 && (
+      <>
+        <SectionTitle>Scholastic Achievements</SectionTitle>
+        <BulletList items={data.achievements} />
+      </>
+    )}
 
-    <SectionTitle>Work Experience</SectionTitle>
-    <ExperienceBlock entries={data.experience} />
+    {data.experience && data.experience.length > 0 && (
+      <>
+        <SectionTitle>Work Experience</SectionTitle>
+        <ExperienceBlock entries={data.experience} />
+      </>
+    )}
 
-    <SectionTitle>Projects</SectionTitle>
-    <ProjectBlock projects={data.projects} />
+    {data.projects && data.projects.length > 0 && (
+      <>
+        <SectionTitle>Projects</SectionTitle>
+        <ProjectBlock projects={data.projects} />
+      </>
+    )}
 
-    <SectionTitle>Platforms Worked</SectionTitle>
-    <SkillsList skills={data.skills} type="1page" />
+    {(data.skills.os || data.skills.programming || data.skills.web || data.skills.software) && (
+      <>
+        <SectionTitle>Platforms Worked</SectionTitle>
+        <SkillsList skills={data.skills} type="1page" />
+      </>
+    )}
 
-    <SectionTitle>Positions of Responsibility</SectionTitle>
-    <PositionBlock entries={data.positions} />
+    {data.positions && data.positions.length > 0 && (
+      <>
+        <SectionTitle>Positions of Responsibility</SectionTitle>
+        <PositionBlock entries={data.positions} />
+      </>
+    )}
 
-    <SectionTitle>Extracurricular Activities</SectionTitle>
-    <PositionBlock entries={data.extracurricular} />
+    {data.extracurricular && data.extracurricular.length > 0 && (
+      <>
+        <SectionTitle>Extracurricular Activities</SectionTitle>
+        <PositionBlock entries={data.extracurricular} />
+      </>
+    )}
   </PageContainer>
 );
 
@@ -384,11 +417,19 @@ export const TwoPagePreview = ({ data }: { data: CVData }) => (
     <PageContainer pageNumber={1} totalPages={2} breakAfter={true}>
       <Header data={data} />
 
-      <SectionTitle>Academic Details</SectionTitle>
-      <EducationTable education={data.education} />
+      {data.education && data.education.length > 0 && (
+        <>
+          <SectionTitle>Academic Details</SectionTitle>
+          <EducationTable education={data.education} />
+        </>
+      )}
 
-      <SectionTitle>Scholastic Achievements</SectionTitle>
-      <BulletList items={data.achievements} />
+      {data.achievements && data.achievements.filter(Boolean).length > 0 && (
+        <>
+          <SectionTitle>Scholastic Achievements</SectionTitle>
+          <BulletList items={data.achievements} />
+        </>
+      )}
 
       {/* Academic Projects */}
       {data.projects.some((p) => p.type === "academic") && (
@@ -496,29 +537,46 @@ export const TwoPagePreview = ({ data }: { data: CVData }) => (
         </>
       )}
 
-      <SectionTitle>
-        Platforms, Languages, Technologies &amp; Tools Worked
-      </SectionTitle>
-      <SkillsList skills={data.skills} type="2page" />
+      {(data.skills.os || data.skills.programming || data.skills.web || data.skills.software) && (
+        <>
+          <SectionTitle>
+            Platforms, Languages, Technologies &amp; Tools Worked
+          </SectionTitle>
+          <SkillsList skills={data.skills} type="2page" />
+        </>
+      )}
     </PageContainer>
 
     {/* Page 2 */}
     <PageContainer pageNumber={2} totalPages={2}>
-      <SectionTitle>Courses Undertaken</SectionTitle>
-      <CoursesBlock
-        core={data.coreCourses}
-        breadth={data.breadthCourses}
-        type="2page"
-      />
-      <div style={{ marginTop: "4pt", fontSize: "9pt", fontStyle: "italic" }}>
-        * Courses marked are ongoing in current semester
-      </div>
+      {((data.coreCourses && data.coreCourses.filter(Boolean).length > 0) || 
+        (data.breadthCourses && data.breadthCourses.filter(Boolean).length > 0)) && (
+        <>
+          <SectionTitle>Courses Undertaken</SectionTitle>
+          <CoursesBlock
+            core={data.coreCourses}
+            breadth={data.breadthCourses}
+            type="2page"
+          />
+          <div style={{ marginTop: "4pt", fontSize: "9pt", fontStyle: "italic" }}>
+            * Courses marked are ongoing in current semester
+          </div>
+        </>
+      )}
 
-      <SectionTitle>Positions of Responsibility</SectionTitle>
-      <PositionBlock entries={data.positions} />
+      {data.positions && data.positions.length > 0 && (
+        <>
+          <SectionTitle>Positions of Responsibility</SectionTitle>
+          <PositionBlock entries={data.positions} />
+        </>
+      )}
 
-      <SectionTitle>Extracurricular Activities</SectionTitle>
-      <PositionBlock entries={data.extracurricular} />
+      {data.extracurricular && data.extracurricular.length > 0 && (
+        <>
+          <SectionTitle>Extracurricular Activities</SectionTitle>
+          <PositionBlock entries={data.extracurricular} />
+        </>
+      )}
     </PageContainer>
   </div>
 );

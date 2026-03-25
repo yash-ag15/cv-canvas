@@ -11,12 +11,23 @@ interface CVFormProps {
   type: "1page" | "2page";
 }
 
-const SectionHeader = ({ icon: Icon, title }: { icon: React.ElementType; title: string }) => (
-  <div className="flex items-center gap-3 mb-6">
-    <div className="flex items-center justify-center w-9 h-9 rounded-lg bg-primary/10 text-primary">
-      <Icon className="w-4 h-4" />
+const SectionHeader = ({ icon: Icon, title, onClear }: { icon: React.ElementType; title: string; onClear?: () => void }) => (
+  <div className="flex items-center justify-between mb-6">
+    <div className="flex items-center gap-3">
+      <div className="flex items-center justify-center w-9 h-9 rounded-lg bg-primary/10 text-primary">
+        <Icon className="w-4 h-4" />
+      </div>
+      <h3 className="text-base font-semibold tracking-tight text-foreground">{title}</h3>
     </div>
-    <h3 className="text-base font-semibold tracking-tight text-foreground">{title}</h3>
+    {onClear && (
+      <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-destructive text-xs h-8 px-2" onClick={() => {
+        if (window.confirm(`Are you sure you want to delete the entire ${title} section?`)) {
+          onClear();
+        }
+      }}>
+        <Trash2 className="w-3.5 h-3.5 mr-1.5" /> Delete Section
+      </Button>
+    )}
   </div>
 );
 
@@ -76,7 +87,7 @@ const CVForm = ({ data, onChange, type }: CVFormProps) => {
 
       {/* Education */}
       <section className="bg-card border border-border rounded-xl p-6 shadow-sm">
-        <SectionHeader icon={GraduationCap} title="Education" />
+        <SectionHeader icon={GraduationCap} title="Education" onClear={() => update("education", [])} />
         {data.education.map((edu, i) => (
           <div key={i} className="mb-4 p-4 rounded-xl bg-background border border-border/60 shadow-sm">
             <div className="grid grid-cols-1 md:grid-cols-5 gap-3 items-end">
@@ -141,7 +152,7 @@ const CVForm = ({ data, onChange, type }: CVFormProps) => {
 
       {/* Achievements */}
       <section className="bg-card border border-border rounded-xl p-6 shadow-sm">
-        <SectionHeader icon={Award} title="Scholastic Achievements" />
+        <SectionHeader icon={Award} title="Scholastic Achievements" onClear={() => update("achievements", [])} />
         {data.achievements.map((a, i) => (
           <div key={i} className="flex gap-2 mb-3">
             <Input value={a} className="flex-1" onChange={(e) => {
@@ -164,7 +175,7 @@ const CVForm = ({ data, onChange, type }: CVFormProps) => {
       </section>
 
       <section className="bg-card border border-border rounded-xl p-6 shadow-sm">
-        <SectionHeader icon={Briefcase} title="Work Experience" />
+        <SectionHeader icon={Briefcase} title="Work Experience" onClear={() => update("experience", [])} />
         {data.experience.map((exp, i) => (
           <div key={i} className="mb-4 p-4 rounded-xl bg-background border border-border/60 shadow-sm">
             <div className="flex justify-between items-start mb-4">
@@ -220,7 +231,7 @@ const CVForm = ({ data, onChange, type }: CVFormProps) => {
       {/* Projects */}
       {/* Projects */}
       <section className="bg-card border border-border rounded-xl p-6 shadow-sm">
-        <SectionHeader icon={FolderOpen} title="Projects" />
+        <SectionHeader icon={FolderOpen} title="Projects" onClear={() => update("projects", [])} />
 
         {data.projects.map((proj, i) => (
           <div key={i} className="mb-4 p-4 rounded-xl bg-background border border-border/60 shadow-sm">
@@ -274,7 +285,7 @@ const CVForm = ({ data, onChange, type }: CVFormProps) => {
               <div className="mb-4">
                 <Label className="text-xs text-muted-foreground mb-1.5 block font-medium">Project Type</Label>
                 <select
-                  className="w-full border border-border rounded-md px-3 py-2 text-sm bg-background"
+                  className="w-full border border-input rounded-md px-3 py-2 text-sm bg-background hover:border-primary/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                   value={proj.type}
                   onChange={(e) => {
                     const updated = [...data.projects];
@@ -436,10 +447,36 @@ const CVForm = ({ data, onChange, type }: CVFormProps) => {
         </Button>
       </section>
 
+      {/* Skills */}
+      <section className="bg-card border border-border rounded-xl p-6 shadow-sm">
+        <SectionHeader icon={Wrench} title="Skills" onClear={() => update("skills", { os: "", programming: "", web: "", software: "" })} />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <Label className="text-xs text-muted-foreground mb-1.5 block font-medium">Operating Systems</Label>
+            <Input value={data.skills.os} onChange={(e) => update("skills", { ...data.skills, os: e.target.value })} />
+          </div>
+          <div>
+            <Label className="text-xs text-muted-foreground mb-1.5 block font-medium">Programming Skills</Label>
+            <Input value={data.skills.programming} onChange={(e) => update("skills", { ...data.skills, programming: e.target.value })} />
+          </div>
+          <div>
+            <Label className="text-xs text-muted-foreground mb-1.5 block font-medium">Web Technologies</Label>
+            <Input value={data.skills.web} onChange={(e) => update("skills", { ...data.skills, web: e.target.value })} />
+          </div>
+          <div>
+            <Label className="text-xs text-muted-foreground mb-1.5 block font-medium">Software / Tools</Label>
+            <Input value={data.skills.software} onChange={(e) => update("skills", { ...data.skills, software: e.target.value })} />
+          </div>
+        </div>
+      </section>
+
       {/* Courses */}
       {type === "2page" && (
         <section className="bg-card border border-border rounded-xl p-6 shadow-sm">
-          <SectionHeader icon={BookOpen} title="Courses Undertaken" />
+          <SectionHeader icon={BookOpen} title="Courses Undertaken" onClear={() => {
+            update("coreCourses", []);
+            update("breadthCourses", []);
+          }} />
           <div className="grid grid-cols-2 gap-4">
             <div>
               <Label className="text-xs text-muted-foreground mb-1.5 block font-medium">
@@ -471,7 +508,7 @@ const CVForm = ({ data, onChange, type }: CVFormProps) => {
 
       {/* Positions of Responsibility */}
       <section className="bg-card border border-border rounded-xl p-6 shadow-sm">
-        <SectionHeader icon={Award} title="Positions of Responsibility" />
+        <SectionHeader icon={Award} title="Positions of Responsibility" onClear={() => update("positions", [])} />
         {data.positions.map((pos, i) => (
           <div key={i} className="mb-4 p-4 rounded-xl bg-background border border-border/60 shadow-sm">
             <div className="flex justify-between items-start mb-4">
@@ -518,7 +555,7 @@ const CVForm = ({ data, onChange, type }: CVFormProps) => {
 
       {/* Extracurricular */}
       <section className="bg-card border border-border rounded-xl p-6 shadow-sm">
-        <SectionHeader icon={Heart} title="Extracurricular Activities" />
+        <SectionHeader icon={Heart} title="Extracurricular Activities" onClear={() => update("extracurricular", [])} />
         {data.extracurricular.map((act, i) => (
           <div key={i} className="mb-4 p-4 rounded-xl bg-background border border-border/60 shadow-sm">
             <div className="flex justify-between items-start mb-4">
