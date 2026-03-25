@@ -17,6 +17,7 @@ const Index = () => {
   const [onePageData, setOnePageData] = useState<CVData>(defaultOnePageData);
   const [twoPageData, setTwoPageData] = useState<CVData>(defaultTwoPageData);
   const [copied, setCopied] = useState(false);
+  const [rightView, setRightView] = useState<"code" | "preview">("preview");
 
   const currentData = activeTab === "1page" ? onePageData : twoPageData;
   const setCurrentData = activeTab === "1page" ? setOnePageData : setTwoPageData;
