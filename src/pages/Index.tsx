@@ -106,7 +106,7 @@ const Index = () => {
               <span className="text-xs font-mono text-muted-foreground">Form Editor — Fill your details</span>
             </div>
             <div className="max-h-[75vh] overflow-y-auto">
-              <CVForm data={currentData} onChange={setCurrentData} />
+              <CVForm data={currentData} onChange={setCurrentData}  type={activeTab}/>
             </div>
           </div>
 

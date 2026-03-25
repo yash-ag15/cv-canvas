@@ -8,6 +8,7 @@ import type { CVData } from "@/data/cvTypes";
 interface CVFormProps {
   data: CVData;
   onChange: (data: CVData) => void;
+  type: "1page" | "2page";
 }
 
 const SectionHeader = ({ icon: Icon, title }: { icon: React.ElementType; title: string }) => (
@@ -17,7 +18,7 @@ const SectionHeader = ({ icon: Icon, title }: { icon: React.ElementType; title: 
   </div>
 );
 
-const CVForm = ({ data, onChange }: CVFormProps) => {
+const CVForm = ({ data, onChange,type }: CVFormProps) => {
   const update = <K extends keyof CVData>(key: K, value: CVData[K]) => {
     onChange({ ...data, [key]: value });
   };
@@ -158,7 +159,6 @@ const CVForm = ({ data, onChange }: CVFormProps) => {
         </Button>
       </section>
 
-      {/* Work Experience */}
       <section>
         <SectionHeader icon={Briefcase} title="Work Experience" />
         {data.experience.map((exp, i) => (
@@ -284,19 +284,37 @@ const CVForm = ({ data, onChange }: CVFormProps) => {
       </section>
 
       {/* Courses */}
-      <section>
-        <SectionHeader icon={BookOpen} title="Courses Undertaken" />
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <Label className="text-xs text-muted-foreground font-semibold">Core Courses (one per line)</Label>
-            <Textarea value={data.coreCourses.join("\n")} rows={5} onChange={(e) => update("coreCourses", e.target.value.split("\n"))} />
-          </div>
-          <div>
-            <Label className="text-xs text-muted-foreground font-semibold">Breadth / Elective Courses (one per line)</Label>
-            <Textarea value={data.breadthCourses.join("\n")} rows={5} onChange={(e) => update("breadthCourses", e.target.value.split("\n"))} />
-          </div>
-        </div>
-      </section>
+     {type === "2page" && (
+  <section>
+    <SectionHeader icon={BookOpen} title="Courses Undertaken" />
+    <div className="grid grid-cols-2 gap-4">
+      <div>
+        <Label className="text-xs text-muted-foreground font-semibold">
+          Core Courses (one per line)
+        </Label>
+        <Textarea
+          value={data.coreCourses.join("\n")}
+          rows={5}
+          onChange={(e) =>
+            update("coreCourses", e.target.value.split("\n"))
+          }
+        />
+      </div>
+      <div>
+        <Label className="text-xs text-muted-foreground font-semibold">
+          Breadth / Elective Courses (one per line)
+        </Label>
+        <Textarea
+          value={data.breadthCourses.join("\n")}
+          rows={5}
+          onChange={(e) =>
+            update("breadthCourses", e.target.value.split("\n"))
+          }
+        />
+      </div>
+    </div>
+  </section>
+)}
 
       {/* Positions of Responsibility */}
       <section>

@@ -159,27 +159,7 @@ export function generateOnePageLatex(data: CVData): string {
   p(``);
 
   // Courses
-  p(`\\startSection{Courses Undertaken}`);
-  p(``);
-  p(`\\noindent`);
-  p(`\\begin{tabular}{p{0.48\\textwidth} p{0.48\\textwidth}}`);
-  p(``);
-  p(`\\hspace{1.2cm}\\textbf{Core} &`);
-  p(`\\hspace{1.2cm}\\textbf{Breadth} \\\\`);
-  p(``);
-  p(`\\begin{itemize}`);
-  for (const c of data.coreCourses) p(`    \\item ${e(c)}`);
-  p(`\\end{itemize}`);
-  p(`&`);
-  p(`\\begin{itemize}`);
-  for (const c of data.breadthCourses) p(`    \\item ${e(c)}`);
-  p(`\\end{itemize}`);
-  p(`\\\\`);
-  p(``);
-  p(`\\end{tabular}`);
-  p(``);
-  p(`\\vspace{6pt}`);
-  p(``);
+  
 
   // Positions
   p(`\\startSection{Positions of Responsibility}`);

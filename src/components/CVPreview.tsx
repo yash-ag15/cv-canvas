@@ -87,53 +87,84 @@ const Header = ({ data }: { data: CVData }) => (
     style={{
       display: "flex",
       alignItems: "flex-start",
-      gap: "12pt",
-      marginBottom: "10pt",
+      marginBottom: "8pt",
     }}
   >
-    {/* Logo placeholder */}
+    {/* Logo */}
     <div
       style={{
-        width: "2.5cm",
-        height: "2.5cm",
         display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        fontSize: "7pt",
-        color: "#999",
-        flexShrink: 0,
-        marginRight: "38px",
-        marginTop: "4pt",
+        alignItems: "flex-start",
+        marginRight: "14pt",
+
       }}
     >
-      <img src="./college.jpeg"></img>
+      <img
+        src="./college.jpeg"
+        style={{
+          height: "3.2cm",
+          width: "auto",
+          objectFit: "contain",
+          marginTop: "-9pt",
+        }}
+      />
     </div>
 
-    {/* Left info */}
-    <div style={{ flex: "0 0 38%", lineHeight: 1.5 }}>
-      <div style={{ fontSize: "14pt", fontWeight: 700, marginBottom: "1pt" }}>
+    {/* Left */}
+    <div
+      style={{
+        width: "44%",
+        lineHeight: 1.25, // 🔥 tighter spacing
+      }}
+    >
+      <div
+        style={{
+          fontSize: "15pt",
+          fontWeight: 700,
+          marginBottom: "2pt", // 🔥 small gap
+        }}
+      >
         {data.name}
       </div>
+
       <div style={{ fontWeight: 700 }}>{data.ugYear}</div>
       <div style={{ fontWeight: 700 }}>{data.college}</div>
       <div style={{ fontWeight: 700 }}>D.O.B : {data.dob}</div>
-      <div style={{ fontWeight: 700 }}>
-        Email ID :{" "}
-        <span style={{ color: "#0000EE", textDecoration: "underline" }}>
-          {data.email}
-        </span>
+
+      <div style={{ fontWeight: 700 }}>Email ID :</div>
+      <div
+        style={{
+          color: "#0000EE",
+          textDecoration: "underline",
+        }}
+      >
+        {data.email}
       </div>
     </div>
 
-    {/* Right info */}
-    <div style={{ flex: "0 0 38%", lineHeight: 1.5 }}>
-      <div style={{ fontWeight: 700 }}>Enrollment No.: {data.enrollmentNo}</div>
-      <div style={{ fontWeight: 700 }}>Department : {data.department}</div>
-      <div style={{ fontWeight: 700 }}>Gender : {data.gender}</div>
+    {/* Right */}
+    <div
+      style={{
+        width: "44%",
+        marginLeft: "auto",
+        lineHeight: 1.25, // 🔥 match left
+      }}
+    >
+      <div style={{ fontWeight: 700 }}>
+        Enrollment No.: {data.enrollmentNo}
+      </div>
+      <div style={{ fontWeight: 700 }}>
+        Department : {data.department}
+      </div>
+      <div style={{ fontWeight: 700 }}>
+        Gender : {data.gender}
+      </div>
       <div style={{ fontWeight: 700 }}>
         Specialization : {data.specialization}
       </div>
-      <div style={{ fontWeight: 700 }}>Mobile # : {data.mobile}</div>
+      <div style={{ fontWeight: 700 }}>
+        Mobile # : {data.mobile}
+      </div>
     </div>
   </div>
 );
@@ -309,12 +340,7 @@ const OnePagePreview = ({ data }: { data: CVData }) => (
     <SectionTitle>Platforms Worked</SectionTitle>
     <SkillsList skills={data.skills} type="1page" />
 
-    <SectionTitle>Courses Undertaken</SectionTitle>
-    <CoursesBlock
-      core={data.coreCourses}
-      breadth={data.breadthCourses}
-      type="1page"
-    />
+
 
     <SectionTitle>Positions of Responsibility</SectionTitle>
     <PositionBlock entries={data.positions} />
