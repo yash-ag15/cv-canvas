@@ -17,7 +17,7 @@ export interface ProjectEntry {
   title: string;
   date: string;
   points: string[];
-   type: "academic" | "technical";
+  type: "academic" | "technical";
   techStack?: string;
   githubLinks?: {
     label: string;
@@ -82,9 +82,27 @@ export const defaultOnePageData: CVData = {
   mobile: "+91 XXXXXXXXXX",
 
   education: [
-    { degree: "Graduation", university: "University Name", institute: "College Name, City", year: "2027", score: "8.0" },
-    { degree: "12th", university: "CBSE", institute: "School Name, City", year: "2023", score: "90.0" },
-    { degree: "10th", university: "CBSE", institute: "School Name, City", year: "2021", score: "92.0" },
+    {
+      degree: "Graduation",
+      university: "University Name",
+      institute: "College Name, City",
+      year: "2027",
+      score: "8.0",
+    },
+    {
+      degree: "12th",
+      university: "CBSE",
+      institute: "School Name, City",
+      year: "2023",
+      score: "90.0",
+    },
+    {
+      degree: "10th",
+      university: "CBSE",
+      institute: "School Name, City",
+      year: "2021",
+      score: "92.0",
+    },
   ],
 
   achievements: [
@@ -99,13 +117,19 @@ export const defaultOnePageData: CVData = {
       company: "Tech Company Name",
       role: "",
       duration: "Month Year – Month Year",
-      points: ["Worked on real-world industry projects.", "Collaborated with cross-functional teams."],
+      points: [
+        "Worked on real-world industry projects.",
+        "Collaborated with cross-functional teams.",
+      ],
     },
     {
       company: "NGO / Startup Name",
       role: "",
       duration: "Month Year – Month Year",
-      points: ["Contributed to meaningful social/technical work.", "Gained hands-on practical experience."],
+      points: [
+        "Contributed to meaningful social/technical work.",
+        "Gained hands-on practical experience.",
+      ],
     },
   ],
 
@@ -119,8 +143,8 @@ export const defaultOnePageData: CVData = {
         "Deployed the project using modern tools.",
       ],
       type: "academic",
-  techStack: "",
-  githubLinks: [{ label: "", url: "" }]
+      techStack: "",
+      githubLinks: [{ label: "", url: "" }],
     },
     {
       title: "Web Application",
@@ -131,8 +155,8 @@ export const defaultOnePageData: CVData = {
         "Deployed the application on a cloud platform.",
       ],
       type: "academic",
-  techStack: "",
-  githubLinks: [{ label: "", url: "" }]
+      techStack: "",
+      githubLinks: [{ label: "", url: "" }],
     },
   ],
 
@@ -143,14 +167,30 @@ export const defaultOnePageData: CVData = {
     software: "Git, VS Code, Jupyter Notebook, Agile, Jira",
   },
 
-  coreCourses: ["Data Structures", "Object Oriented Programming", "Computer Networks", "Database Management Systems", "Operating Systems"],
-  breadthCourses: ["Web Development", "Cloud Computing", "Machine Learning", "Software Engineering", "Cyber Security"],
+  coreCourses: [
+    "Data Structures",
+    "Object Oriented Programming",
+    "Computer Networks",
+    "Database Management Systems",
+    "Operating Systems",
+  ],
+  breadthCourses: [
+    "Web Development",
+    "Cloud Computing",
+    "Machine Learning",
+    "Software Engineering",
+    "Cyber Security",
+  ],
 
   positions: [
     {
       title: "Technical Coordinator",
       duration: "April 2024 – Present",
-      points: ["Led a team for college technical events.", "Organized workshops and coding competitions.", "Managed technical logistics for fests."],
+      points: [
+        "Led a team for college technical events.",
+        "Organized workshops and coding competitions.",
+        "Managed technical logistics for fests.",
+      ],
     },
   ],
 
@@ -158,7 +198,10 @@ export const defaultOnePageData: CVData = {
     {
       title: "Member, Coding Club",
       duration: "2023 – Present",
-      points: ["Participated in weekly coding contests.", "Helped juniors with problem solving."],
+      points: [
+        "Participated in weekly coding contests.",
+        "Helped juniors with problem solving.",
+      ],
     },
   ],
 };
@@ -196,7 +239,10 @@ export const defaultTwoPageData: CVData = {
       company: "Freelance / Open Source",
       role: "Contributor",
       duration: "Month Year – Month Year",
-      points: ["Contributed to open-source projects on GitHub.", "Fixed critical bugs and improved documentation."],
+      points: [
+        "Contributed to open-source projects on GitHub.",
+        "Fixed critical bugs and improved documentation.",
+      ],
     },
   ],
   projects: [
@@ -210,8 +256,8 @@ export const defaultTwoPageData: CVData = {
         "Deployed as a REST API using Flask.",
       ],
       type: "technical",
-  techStack: "",
-  githubLinks: [{ label: "", url: "" }]
+      techStack: "",
+      githubLinks: [{ label: "", url: "" }],
     },
     {
       title: "Mobile Application",
@@ -222,8 +268,8 @@ export const defaultTwoPageData: CVData = {
         "Published on Google Play Store with 1000+ downloads.",
       ],
       type: "technical",
-  techStack: "",
-  githubLinks: [{ label: "", url: "" }]
+      techStack: "",
+      githubLinks: [{ label: "", url: "" }],
     },
   ],
   skills: {
@@ -263,19 +309,28 @@ export const defaultTwoPageData: CVData = {
     {
       title: "Class Representative",
       duration: "Aug 2023 – Present",
-      points: ["Acted as liaison between students and faculty.", "Coordinated academic schedules and resolved student concerns."],
+      points: [
+        "Acted as liaison between students and faculty.",
+        "Coordinated academic schedules and resolved student concerns.",
+      ],
     },
   ],
   extracurricular: [
     {
       title: "Member, Coding Club",
       duration: "2023 – Present",
-      points: ["Participated in weekly coding contests on Codeforces and LeetCode.", "Mentored 20+ juniors in competitive programming."],
+      points: [
+        "Participated in weekly coding contests on Codeforces and LeetCode.",
+        "Mentored 20+ juniors in competitive programming.",
+      ],
     },
     {
       title: "Volunteer, NSS",
       duration: "2022 – Present",
-      points: ["Participated in community service and rural development programs.", "Organized blood donation camps and awareness drives."],
+      points: [
+        "Participated in community service and rural development programs.",
+        "Organized blood donation camps and awareness drives.",
+      ],
     },
   ],
 };

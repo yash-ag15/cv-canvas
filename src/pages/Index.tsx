@@ -175,7 +175,12 @@ const Index = () => {
 
       {/* Footer */}
       <footer className="border-t border-border py-6 text-center text-xs text-muted-foreground">
-        Built for students & professionals. Edit, copy, compile.
+        Built for students &amp; professionals. Edit, copy, compile.
+        <span className="mx-2 opacity-30">|</span>
+        Designed &amp; developed by{" "}
+        <span className="font-medium text-foreground/70">Yash Agarwal</span>
+        <span className="mx-1 opacity-30">&amp;</span>
+        <span className="font-medium text-foreground/70">Sahil Gupta</span>
       </footer>
     </div>
   );
