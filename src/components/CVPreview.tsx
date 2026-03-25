@@ -6,191 +6,380 @@ interface CVPreviewProps {
 }
 
 const SectionTitle = ({ children }: { children: React.ReactNode }) => (
-  <div className="mt-4 mb-1">
-    <h2 className="text-[11px] font-bold uppercase tracking-wide border-b border-foreground/40 pb-0.5">
+  <div style={{ marginTop: "14pt", marginBottom: "4pt" }}>
+    <div
+      style={{
+        fontSize: "12pt",
+        fontWeight: 700,
+        textTransform: "uppercase",
+        letterSpacing: "0.5pt",
+        paddingBottom: "2pt",
+        borderBottom: "1pt solid #000",
+        lineHeight: 1.3,
+      }}
+    >
       {children}
-    </h2>
+    </div>
+  </div>
+);
+
+const BulletList = ({ items }: { items: string[] }) => (
+  <ul
+    style={{
+      margin: "2pt 0 0 0",
+      paddingLeft: "18pt",
+      listStyleType: "disc",
+    }}
+  >
+    {items.filter(Boolean).map((item, i) => (
+      <li key={i} style={{ marginBottom: "1pt", lineHeight: 1.35 }}>
+        {item}
+      </li>
+    ))}
+  </ul>
+);
+
+const PageContainer = ({
+  children,
+  pageNumber,
+  totalPages,
+}: {
+  children: React.ReactNode;
+  pageNumber?: number;
+  totalPages?: number;
+}) => (
+  <div
+    style={{
+      width: "210mm",
+      minHeight: "297mm",
+      padding: "0.6in 0.7in",
+      backgroundColor: "#fff",
+      color: "#000",
+      fontFamily: "'Georgia', 'Times New Roman', 'CMU Serif', serif",
+      fontSize: "10pt",
+      lineHeight: 1.35,
+      position: "relative",
+      boxShadow: "0 4px 24px rgba(0,0,0,0.15), 0 1px 4px rgba(0,0,0,0.08)",
+      boxSizing: "border-box",
+    }}
+  >
+    {children}
+    {pageNumber && totalPages && (
+      <div
+        style={{
+          position: "absolute",
+          bottom: "0.4in",
+          left: 0,
+          right: 0,
+          textAlign: "center",
+          fontSize: "9pt",
+          color: "#444",
+        }}
+      >
+        {pageNumber}
+      </div>
+    )}
+  </div>
+);
+
+const Header = ({ data }: { data: CVData }) => (
+  <div style={{ display: "flex", alignItems: "flex-start", gap: "12pt", marginBottom: "10pt" }}>
+    {/* Logo placeholder */}
+    <div
+      style={{
+        width: "2.2cm",
+        height: "2.2cm",
+        border: "1px solid #ccc",
+        backgroundColor: "#f5f5f0",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        fontSize: "7pt",
+        color: "#999",
+        flexShrink: 0,
+        borderRadius: "2px",
+      }}
+    >
+      college_logo.png
+    </div>
+
+    {/* Left info */}
+    <div style={{ flex: "0 0 38%", lineHeight: 1.5 }}>
+      <div style={{ fontSize: "14pt", fontWeight: 700, marginBottom: "1pt" }}>
+        {data.name}
+      </div>
+      <div style={{ fontWeight: 700 }}>{data.ugYear}</div>
+      <div style={{ fontWeight: 700 }}>{data.college}</div>
+      <div style={{ fontWeight: 700 }}>D.O.B : {data.dob}</div>
+      <div style={{ fontWeight: 700 }}>
+        Email ID :{" "}
+        <span style={{ color: "#0000EE", textDecoration: "underline" }}>
+          {data.email}
+        </span>
+      </div>
+    </div>
+
+    {/* Right info */}
+    <div style={{ flex: "0 0 38%", lineHeight: 1.5 }}>
+      <div style={{ fontWeight: 700 }}>Enrollment No.: {data.enrollmentNo}</div>
+      <div style={{ fontWeight: 700 }}>Department : {data.department}</div>
+      <div style={{ fontWeight: 700 }}>Gender : {data.gender}</div>
+      <div style={{ fontWeight: 700 }}>Specialization : {data.specialization}</div>
+      <div style={{ fontWeight: 700 }}>Mobile # : {data.mobile}</div>
+    </div>
+  </div>
+);
+
+const EducationTable = ({ education }: { education: CVData["education"] }) => (
+  <div>
+    {/* Header row */}
+    <div
+      style={{
+        display: "flex",
+        fontWeight: 700,
+        fontSize: "9.5pt",
+        borderBottom: "0.5pt solid #000",
+        paddingBottom: "3pt",
+        marginBottom: "3pt",
+      }}
+    >
+      <div style={{ width: "20%" }}>Degree / Certificate</div>
+      <div style={{ width: "18%" }}>University / Board</div>
+      <div style={{ width: "28%" }}>Institute / School</div>
+      <div style={{ width: "16%" }}>Year of Passing</div>
+      <div style={{ width: "18%", textAlign: "right" }}>CGPA / Percentage</div>
+    </div>
+    {education.map((edu, i) => (
+      <div key={i}>
+        <div
+          style={{
+            display: "flex",
+            fontSize: "9.5pt",
+            paddingTop: "2pt",
+            paddingBottom: "2pt",
+            borderBottom: "0.5pt solid #aaa",
+          }}
+        >
+          <div style={{ width: "20%" }}>{edu.degree}</div>
+          <div style={{ width: "18%" }}>{edu.university}</div>
+          <div style={{ width: "28%" }}>{edu.institute}</div>
+          <div style={{ width: "16%" }}>{edu.year}</div>
+          <div style={{ width: "18%", textAlign: "right" }}>{edu.score}</div>
+        </div>
+      </div>
+    ))}
+  </div>
+);
+
+const ExperienceBlock = ({
+  entries,
+}: {
+  entries: CVData["experience"];
+}) =>
+  entries.map((exp, i) => (
+    <div key={i} style={{ marginBottom: "6pt" }}>
+      <div style={{ display: "flex", justifyContent: "space-between" }}>
+        <span style={{ fontWeight: 700 }}>{exp.company}</span>
+        <span>{exp.duration}</span>
+      </div>
+      {exp.role && (
+        <div style={{ fontStyle: "italic", fontSize: "9.5pt" }}>{exp.role}</div>
+      )}
+      <BulletList items={exp.points} />
+    </div>
+  ));
+
+const ProjectBlock = ({ projects }: { projects: CVData["projects"] }) =>
+  projects.map((proj, i) => (
+    <div key={i} style={{ marginBottom: "6pt" }}>
+      <div style={{ display: "flex", justifyContent: "space-between" }}>
+        <span style={{ fontWeight: 700 }}>{proj.title}</span>
+        <span>{proj.date}</span>
+      </div>
+      <BulletList items={proj.points} />
+    </div>
+  ));
+
+const PositionBlock = ({
+  entries,
+}: {
+  entries: { title: string; duration: string; points: string[] }[];
+}) =>
+  entries.map((pos, i) => (
+    <div key={i} style={{ marginBottom: "6pt" }}>
+      <div style={{ display: "flex", justifyContent: "space-between" }}>
+        <span style={{ fontWeight: 700 }}>{pos.title}</span>
+        <span>{pos.duration}</span>
+      </div>
+      <BulletList items={pos.points} />
+    </div>
+  ));
+
+const SkillsList = ({ skills, type }: { skills: CVData["skills"]; type: "1page" | "2page" }) => (
+  <ul style={{ margin: "2pt 0 0 0", paddingLeft: "18pt", listStyleType: "disc" }}>
+    <li style={{ marginBottom: "1pt", lineHeight: 1.35 }}>
+      <span style={{ fontWeight: 700 }}>Operating Systems</span> : {skills.os}
+    </li>
+    <li style={{ marginBottom: "1pt", lineHeight: 1.35 }}>
+      <span style={{ fontWeight: 700 }}>{type === "2page" ? "Programming Skills" : "Programming Skills"}</span> : {skills.programming}
+    </li>
+    <li style={{ marginBottom: "1pt", lineHeight: 1.35 }}>
+      <span style={{ fontWeight: 700 }}>{type === "2page" ? "Web Technologies" : "Web Designing"}</span> : {skills.web}
+    </li>
+    <li style={{ marginBottom: "1pt", lineHeight: 1.35 }}>
+      <span style={{ fontWeight: 700 }}>{type === "2page" ? "Tools" : "Software Skills"}</span> : {skills.software}
+    </li>
+  </ul>
+);
+
+const CoursesBlock = ({
+  core,
+  breadth,
+  type,
+}: {
+  core: string[];
+  breadth: string[];
+  type: "1page" | "2page";
+}) => (
+  <div style={{ display: "flex", gap: "12pt" }}>
+    <div style={{ flex: 1 }}>
+      <div
+        style={{
+          fontWeight: 700,
+          marginBottom: "2pt",
+          paddingLeft: "18pt",
+        }}
+      >
+        Core
+      </div>
+      <BulletList items={core} />
+    </div>
+    <div style={{ flex: 1 }}>
+      <div
+        style={{
+          fontWeight: 700,
+          marginBottom: "2pt",
+          paddingLeft: "18pt",
+        }}
+      >
+        {type === "2page" ? "Breadth" : "Breadth"}
+      </div>
+      <BulletList items={breadth} />
+    </div>
+  </div>
+);
+
+/* ======================== 1-PAGE CV ======================== */
+const OnePagePreview = ({ data }: { data: CVData }) => (
+  <PageContainer>
+    <Header data={data} />
+    <SectionTitle>Education</SectionTitle>
+    <EducationTable education={data.education} />
+
+    <SectionTitle>Scholastic Achievements</SectionTitle>
+    <BulletList items={data.achievements} />
+
+    <SectionTitle>Work Experience</SectionTitle>
+    <ExperienceBlock entries={data.experience} />
+
+    <SectionTitle>Projects</SectionTitle>
+    <ProjectBlock projects={data.projects} />
+
+    <SectionTitle>Platforms Worked</SectionTitle>
+    <SkillsList skills={data.skills} type="1page" />
+
+    <SectionTitle>Courses Undertaken</SectionTitle>
+    <CoursesBlock core={data.coreCourses} breadth={data.breadthCourses} type="1page" />
+
+    <SectionTitle>Positions of Responsibility</SectionTitle>
+    <PositionBlock entries={data.positions} />
+
+    <SectionTitle>Extracurricular Activities</SectionTitle>
+    <PositionBlock entries={data.extracurricular} />
+  </PageContainer>
+);
+
+/* ======================== 2-PAGE CV ======================== */
+const TwoPagePreview = ({ data }: { data: CVData }) => (
+  <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
+    {/* Page 1 */}
+    <PageContainer pageNumber={1} totalPages={2}>
+      <Header data={data} />
+
+      <SectionTitle>Academic Details</SectionTitle>
+      <EducationTable education={data.education} />
+
+      <SectionTitle>Scholastic Achievements</SectionTitle>
+      <BulletList items={data.achievements} />
+
+      <SectionTitle>Academic Projects</SectionTitle>
+      {data.projects.slice(0, Math.ceil(data.projects.length / 2)).map((proj, i) => (
+        <div key={i} style={{ marginBottom: "6pt" }}>
+          <div style={{ display: "flex", justifyContent: "space-between" }}>
+            <span style={{ fontWeight: 700 }}>{proj.title}</span>
+            <span>{proj.date}</span>
+          </div>
+          <BulletList items={proj.points} />
+        </div>
+      ))}
+
+      <SectionTitle>Technical Projects</SectionTitle>
+      {data.projects.slice(Math.ceil(data.projects.length / 2)).map((proj, i) => (
+        <div key={i} style={{ marginBottom: "6pt" }}>
+          <div style={{ display: "flex", justifyContent: "space-between" }}>
+            <span style={{ fontWeight: 700 }}>{proj.title}</span>
+            <span>{proj.date}</span>
+          </div>
+          <BulletList items={proj.points} />
+        </div>
+      ))}
+
+      <SectionTitle>Platforms, Languages, Technologies &amp; Tools Worked</SectionTitle>
+      <SkillsList skills={data.skills} type="2page" />
+    </PageContainer>
+
+    {/* Page 2 */}
+    <PageContainer pageNumber={2} totalPages={2}>
+      <SectionTitle>Courses Undertaken</SectionTitle>
+      <CoursesBlock core={data.coreCourses} breadth={data.breadthCourses} type="2page" />
+      <div style={{ marginTop: "4pt", fontSize: "9pt", fontStyle: "italic" }}>
+        * Courses marked are ongoing in current semester
+      </div>
+
+      <SectionTitle>Positions of Responsibility</SectionTitle>
+      <PositionBlock entries={data.positions} />
+
+      <SectionTitle>Extracurricular Activities</SectionTitle>
+      <PositionBlock entries={data.extracurricular} />
+    </PageContainer>
   </div>
 );
 
 const CVPreview = ({ data, type }: CVPreviewProps) => {
   return (
-    <div className="bg-white text-black p-6 min-h-full font-serif text-[9px] leading-[1.4]" style={{ fontFamily: "'Times New Roman', serif" }}>
-      {/* Header */}
-      <div className="flex items-start gap-4 mb-3">
-        <div className="w-14 h-14 bg-gray-200 border border-gray-300 rounded flex items-center justify-center text-[7px] text-gray-500 shrink-0">
-          Logo
-        </div>
-        <div className="flex-1 flex justify-between">
-          <div className="space-y-0.5">
-            <div className="text-[14px] font-bold">{data.name}</div>
-            <div className="font-bold text-[9px]">{data.ugYear}</div>
-            <div className="font-bold text-[9px]">{data.college}</div>
-            <div className="font-bold text-[9px]">D.O.B : {data.dob}</div>
-            <div className="font-bold text-[9px]">
-              Email ID : <span className="text-blue-700 underline">{data.email}</span>
-            </div>
-          </div>
-          <div className="space-y-0.5 text-right">
-            <div className="font-bold text-[9px]">Enrollment No.: {data.enrollmentNo}</div>
-            <div className="font-bold text-[9px]">Department : {data.department}</div>
-            <div className="font-bold text-[9px]">Gender : {data.gender}</div>
-            <div className="font-bold text-[9px]">Specialization : {data.specialization}</div>
-            <div className="font-bold text-[9px]">Mobile # : {data.mobile}</div>
-          </div>
-        </div>
+    <div
+      style={{
+        backgroundColor: "#525659",
+        padding: "24px",
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        minHeight: "100%",
+      }}
+    >
+      <div
+        style={{
+          transform: "scale(0.55)",
+          transformOrigin: "top center",
+          marginBottom: "-40%",
+        }}
+      >
+        {type === "1page" ? (
+          <OnePagePreview data={data} />
+        ) : (
+          <TwoPagePreview data={data} />
+        )}
       </div>
-
-      {/* Career Objective (2-page only) */}
-      {type === "2page" && (
-        <>
-          <SectionTitle>Career Objective</SectionTitle>
-          <p className="text-[9px] leading-relaxed">
-            A motivated and detail-oriented undergraduate student seeking opportunities to apply technical skills in software development, data analysis, and problem-solving.
-          </p>
-        </>
-      )}
-
-      {/* Education */}
-      <SectionTitle>Education</SectionTitle>
-      <table className="w-full text-[8px] border-collapse">
-        <thead>
-          <tr className="border-b border-black/30">
-            <th className="text-left font-bold py-0.5 pr-1">Degree / Certificate</th>
-            <th className="text-left font-bold py-0.5 pr-1">University / Board</th>
-            <th className="text-left font-bold py-0.5 pr-1">Institute / School</th>
-            <th className="text-left font-bold py-0.5 pr-1">Year</th>
-            <th className="text-left font-bold py-0.5">CGPA / %</th>
-          </tr>
-        </thead>
-        <tbody>
-          {data.education.map((edu, i) => (
-            <tr key={i} className="border-b border-black/15">
-              <td className="py-0.5 pr-1">{edu.degree}</td>
-              <td className="py-0.5 pr-1">{edu.university}</td>
-              <td className="py-0.5 pr-1">{edu.institute}</td>
-              <td className="py-0.5 pr-1">{edu.year}</td>
-              <td className="py-0.5">{edu.score}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-
-      {/* Achievements */}
-      <SectionTitle>Scholastic Achievements</SectionTitle>
-      <ul className="list-disc pl-4 space-y-0.5">
-        {data.achievements.map((a, i) => (
-          <li key={i}>{a}</li>
-        ))}
-      </ul>
-
-      {/* Experience */}
-      <SectionTitle>Work Experience</SectionTitle>
-      {data.experience.map((exp, i) => (
-        <div key={i} className="mb-1.5">
-          <div className="flex justify-between font-bold">
-            <span>{exp.company}</span>
-            <span className="font-normal">{exp.duration}</span>
-          </div>
-          {exp.role && <div className="italic text-[8px]">{exp.role}</div>}
-          <ul className="list-disc pl-4 space-y-0.5">
-            {exp.points.map((pt, j) => (
-              <li key={j}>{pt}</li>
-            ))}
-          </ul>
-        </div>
-      ))}
-
-      {/* Projects */}
-      <SectionTitle>Projects</SectionTitle>
-      {data.projects.map((proj, i) => (
-        <div key={i} className="mb-1.5">
-          <div className="flex justify-between font-bold">
-            <span>{proj.title}</span>
-            <span className="font-normal">{proj.date}</span>
-          </div>
-          <ul className="list-disc pl-4 space-y-0.5">
-            {proj.points.map((pt, j) => (
-              <li key={j}>{pt}</li>
-            ))}
-          </ul>
-        </div>
-      ))}
-
-      {/* Skills */}
-      <SectionTitle>{type === "2page" ? "Technical Skills" : "Platforms Worked"}</SectionTitle>
-      <ul className="list-disc pl-4 space-y-0.5">
-        <li><span className="font-bold">Operating Systems</span> : {data.skills.os}</li>
-        <li><span className="font-bold">Programming Skills</span> : {data.skills.programming}</li>
-        <li><span className="font-bold">Web Designing</span> : {data.skills.web}</li>
-        <li><span className="font-bold">Software Skills</span> : {data.skills.software}</li>
-      </ul>
-
-      {/* Courses */}
-      <SectionTitle>Courses Undertaken</SectionTitle>
-      <div className="grid grid-cols-2 gap-4">
-        <div>
-          <div className="font-bold text-[8px] mb-0.5 ml-3">Core</div>
-          <ul className="list-disc pl-4 space-y-0.5">
-            {data.coreCourses.map((c, i) => <li key={i}>{c}</li>)}
-          </ul>
-        </div>
-        <div>
-          <div className="font-bold text-[8px] mb-0.5 ml-3">{type === "2page" ? "Breadth / Electives" : "Breadth"}</div>
-          <ul className="list-disc pl-4 space-y-0.5">
-            {data.breadthCourses.map((c, i) => <li key={i}>{c}</li>)}
-          </ul>
-        </div>
-      </div>
-
-      {/* Certifications (2-page only) */}
-      {type === "2page" && (
-        <>
-          <SectionTitle>Certifications</SectionTitle>
-          <ul className="list-disc pl-4 space-y-0.5">
-            <li>AWS Cloud Practitioner — Amazon Web Services, 2024</li>
-            <li>Google Data Analytics Professional Certificate — Coursera, 2024</li>
-            <li>Full Stack Web Development — Udemy, 2023</li>
-            <li>Python for Data Science — IBM, 2023</li>
-          </ul>
-        </>
-      )}
-
-      {/* Positions */}
-      <SectionTitle>Positions of Responsibility</SectionTitle>
-      {data.positions.map((pos, i) => (
-        <div key={i} className="mb-1.5">
-          <div className="flex justify-between font-bold">
-            <span>{pos.title}</span>
-            <span className="font-normal">{pos.duration}</span>
-          </div>
-          <ul className="list-disc pl-4 space-y-0.5">
-            {pos.points.map((pt, j) => <li key={j}>{pt}</li>)}
-          </ul>
-        </div>
-      ))}
-
-      {/* Extracurricular */}
-      <SectionTitle>Extracurricular Activities</SectionTitle>
-      {data.extracurricular.map((act, i) => (
-        <div key={i} className="mb-1.5">
-          <div className="flex justify-between font-bold">
-            <span>{act.title}</span>
-            <span className="font-normal">{act.duration}</span>
-          </div>
-          <ul className="list-disc pl-4 space-y-0.5">
-            {act.points.map((pt, j) => <li key={j}>{pt}</li>)}
-          </ul>
-        </div>
-      ))}
-
-      {/* References (2-page only) */}
-      {type === "2page" && (
-        <>
-          <SectionTitle>References</SectionTitle>
-          <p>Available upon request.</p>
-        </>
-      )}
     </div>
   );
 };
