@@ -1,11 +1,17 @@
 import { useState, useMemo, useCallback } from "react";
-import { Copy, Check, Download, FileText, Files, Sparkles, Code, Eye } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { FileText, Files, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import CVForm from "@/components/CVForm";
 import CVPreview from "@/components/CVPreview";
-import { defaultOnePageData, defaultTwoPageData, type CVData } from "@/data/cvTypes";
-import { generateOnePageLatex, generateTwoPageLatex } from "@/data/latexGenerator";
+import {
+  defaultOnePageData,
+  defaultTwoPageData,
+  type CVData,
+} from "@/data/cvTypes";
+import {
+  generateOnePageLatex,
+  generateTwoPageLatex,
+} from "@/data/latexGenerator";
 
 const tabs = [
   { id: "1page" as const, label: "1 Page CV", icon: FileText },
@@ -20,7 +26,8 @@ const Index = () => {
   const [rightView, setRightView] = useState<"code" | "preview">("preview");
 
   const currentData = activeTab === "1page" ? onePageData : twoPageData;
-  const setCurrentData = activeTab === "1page" ? setOnePageData : setTwoPageData;
+  const setCurrentData =
+    activeTab === "1page" ? setOnePageData : setTwoPageData;
 
   const latex = useMemo(() => {
     return activeTab === "1page"
@@ -62,16 +69,34 @@ const Index = () => {
             Craft Your Perfect <span className="text-primary">Academic CV</span>
           </h1>
           <p className="text-base text-muted-foreground max-w-xl mx-auto mb-6">
-            Fill in the form on the left — the LaTeX code updates live on the right.
-            Copy or download the <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">.tex</code> file and compile on{" "}
-            <a href="https://www.overleaf.com" target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-2">Overleaf</a>.
+            Fill in the form on the left — the LaTeX code updates live on the
+            right. Copy or download the{" "}
+            <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">
+              .tex
+            </code>{" "}
+            file and compile on{" "}
+            <a
+              href="https://www.overleaf.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary underline underline-offset-2"
+            >
+              Overleaf
+            </a>
+            .
           </p>
 
           {/* Steps */}
           <div className="flex flex-wrap justify-center gap-4 text-xs text-muted-foreground">
-            <span className="bg-muted px-3 py-1.5 rounded-full">1. Fill your details</span>
-            <span className="bg-muted px-3 py-1.5 rounded-full">2. Copy LaTeX or Download .tex</span>
-            <span className="bg-muted px-3 py-1.5 rounded-full">3. Compile on Overleaf</span>
+            <span className="bg-muted px-3 py-1.5 rounded-full">
+              1. Fill your details
+            </span>
+            <span className="bg-muted px-3 py-1.5 rounded-full">
+              2. Copy LaTeX or Download .tex
+            </span>
+            <span className="bg-muted px-3 py-1.5 rounded-full">
+              3. Compile on Overleaf
+            </span>
           </div>
         </div>
       </section>
@@ -103,65 +128,25 @@ const Index = () => {
           <div className="rounded-xl border border-border bg-card overflow-hidden">
             <div className="px-4 py-2.5 bg-muted border-b border-border flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-accent" />
-              <span className="text-xs font-mono text-muted-foreground">Form Editor — Fill your details</span>
+              <span className="text-xs font-mono text-muted-foreground">
+                Form Editor — Fill your details
+              </span>
             </div>
             <div className="max-h-[75vh] overflow-y-auto">
-              <CVForm data={currentData} onChange={setCurrentData}  type={activeTab}/>
+              <CVForm
+                data={currentData}
+                onChange={setCurrentData}
+                type={activeTab}
+              />
             </div>
           </div>
 
           {/* RIGHT: LaTeX Code */}
           <div className="rounded-xl border border-border overflow-hidden shadow-sm">
-            {/* Toolbar */}
-            <div className="flex items-center justify-between px-4 py-2 bg-muted border-b border-border">
-              <div className="flex items-center gap-1">
-                <button
-                  onClick={() => setRightView("preview")}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
-                    rightView === "preview"
-                      ? "bg-primary text-primary-foreground"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  <Eye className="w-3 h-3" />
-                  Preview
-                </button>
-                <button
-                  onClick={() => setRightView("code")}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
-                    rightView === "code"
-                      ? "bg-primary text-primary-foreground"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  <Code className="w-3 h-3" />
-                  LaTeX Code
-                </button>
-              </div>
-              <div className="flex items-center gap-1">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={handleCopy}
-                  className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground"
-                >
-                  {copied ? (
-                    <Check className="w-3 h-3 mr-1 text-primary" />
-                  ) : (
-                    <Copy className="w-3 h-3 mr-1" />
-                  )}
-                  {copied ? "Copied" : "Copy"}
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={handleDownload}
-                  className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground"
-                >
-                  <Download className="w-3 h-3 mr-1" />
-                  .tex
-                </Button>
-              </div>
+            <div className="px-4 py-2 bg-muted border-b border-border">
+              <span className="text-xs font-mono text-muted-foreground">
+                CV Preview
+              </span>
             </div>
 
             {/* Content */}
