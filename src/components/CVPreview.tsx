@@ -83,24 +83,30 @@ const PageContainer = ({
 );
 
 const Header = ({ data }: { data: CVData }) => (
-  <div style={{ display: "flex", alignItems: "flex-start", gap: "12pt", marginBottom: "10pt" }}>
+  <div
+    style={{
+      display: "flex",
+      alignItems: "flex-start",
+      gap: "12pt",
+      marginBottom: "10pt",
+    }}
+  >
     {/* Logo placeholder */}
     <div
       style={{
-        width: "2.2cm",
-        height: "2.2cm",
-        border: "1px solid #ccc",
-        backgroundColor: "#f5f5f0",
+        width: "2.5cm",
+        height: "2.5cm",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
         fontSize: "7pt",
         color: "#999",
         flexShrink: 0,
-        borderRadius: "2px",
+        marginRight: "38px",
+        marginTop: "4pt",
       }}
     >
-      college_logo.png
+      <img src="./college.jpeg"></img>
     </div>
 
     {/* Left info */}
@@ -124,7 +130,9 @@ const Header = ({ data }: { data: CVData }) => (
       <div style={{ fontWeight: 700 }}>Enrollment No.: {data.enrollmentNo}</div>
       <div style={{ fontWeight: 700 }}>Department : {data.department}</div>
       <div style={{ fontWeight: 700 }}>Gender : {data.gender}</div>
-      <div style={{ fontWeight: 700 }}>Specialization : {data.specialization}</div>
+      <div style={{ fontWeight: 700 }}>
+        Specialization : {data.specialization}
+      </div>
       <div style={{ fontWeight: 700 }}>Mobile # : {data.mobile}</div>
     </div>
   </div>
@@ -143,7 +151,7 @@ const EducationTable = ({ education }: { education: CVData["education"] }) => (
         marginBottom: "3pt",
       }}
     >
-      <div style={{ width: "20%" }}>Degree / Certificate</div>
+      <div style={{ width: "18%" }}>Degree / Certificate</div>
       <div style={{ width: "18%" }}>University / Board</div>
       <div style={{ width: "28%" }}>Institute / School</div>
       <div style={{ width: "16%" }}>Year of Passing</div>
@@ -171,11 +179,7 @@ const EducationTable = ({ education }: { education: CVData["education"] }) => (
   </div>
 );
 
-const ExperienceBlock = ({
-  entries,
-}: {
-  entries: CVData["experience"];
-}) =>
+const ExperienceBlock = ({ entries }: { entries: CVData["experience"] }) =>
   entries.map((exp, i) => (
     <div key={i} style={{ marginBottom: "6pt" }}>
       <div style={{ display: "flex", justifyContent: "space-between" }}>
@@ -215,19 +219,36 @@ const PositionBlock = ({
     </div>
   ));
 
-const SkillsList = ({ skills, type }: { skills: CVData["skills"]; type: "1page" | "2page" }) => (
-  <ul style={{ margin: "2pt 0 0 0", paddingLeft: "18pt", listStyleType: "disc" }}>
+const SkillsList = ({
+  skills,
+  type,
+}: {
+  skills: CVData["skills"];
+  type: "1page" | "2page";
+}) => (
+  <ul
+    style={{ margin: "2pt 0 0 0", paddingLeft: "18pt", listStyleType: "disc" }}
+  >
     <li style={{ marginBottom: "1pt", lineHeight: 1.35 }}>
       <span style={{ fontWeight: 700 }}>Operating Systems</span> : {skills.os}
     </li>
     <li style={{ marginBottom: "1pt", lineHeight: 1.35 }}>
-      <span style={{ fontWeight: 700 }}>{type === "2page" ? "Programming Skills" : "Programming Skills"}</span> : {skills.programming}
+      <span style={{ fontWeight: 700 }}>
+        {type === "2page" ? "Programming Skills" : "Programming Skills"}
+      </span>{" "}
+      : {skills.programming}
     </li>
     <li style={{ marginBottom: "1pt", lineHeight: 1.35 }}>
-      <span style={{ fontWeight: 700 }}>{type === "2page" ? "Web Technologies" : "Web Designing"}</span> : {skills.web}
+      <span style={{ fontWeight: 700 }}>
+        {type === "2page" ? "Web Technologies" : "Web Designing"}
+      </span>{" "}
+      : {skills.web}
     </li>
     <li style={{ marginBottom: "1pt", lineHeight: 1.35 }}>
-      <span style={{ fontWeight: 700 }}>{type === "2page" ? "Tools" : "Software Skills"}</span> : {skills.software}
+      <span style={{ fontWeight: 700 }}>
+        {type === "2page" ? "Tools" : "Software Skills"}
+      </span>{" "}
+      : {skills.software}
     </li>
   </ul>
 );
@@ -289,7 +310,11 @@ const OnePagePreview = ({ data }: { data: CVData }) => (
     <SkillsList skills={data.skills} type="1page" />
 
     <SectionTitle>Courses Undertaken</SectionTitle>
-    <CoursesBlock core={data.coreCourses} breadth={data.breadthCourses} type="1page" />
+    <CoursesBlock
+      core={data.coreCourses}
+      breadth={data.breadthCourses}
+      type="1page"
+    />
 
     <SectionTitle>Positions of Responsibility</SectionTitle>
     <PositionBlock entries={data.positions} />
@@ -313,35 +338,45 @@ const TwoPagePreview = ({ data }: { data: CVData }) => (
       <BulletList items={data.achievements} />
 
       <SectionTitle>Academic Projects</SectionTitle>
-      {data.projects.slice(0, Math.ceil(data.projects.length / 2)).map((proj, i) => (
-        <div key={i} style={{ marginBottom: "6pt" }}>
-          <div style={{ display: "flex", justifyContent: "space-between" }}>
-            <span style={{ fontWeight: 700 }}>{proj.title}</span>
-            <span>{proj.date}</span>
+      {data.projects
+        .slice(0, Math.ceil(data.projects.length / 2))
+        .map((proj, i) => (
+          <div key={i} style={{ marginBottom: "6pt" }}>
+            <div style={{ display: "flex", justifyContent: "space-between" }}>
+              <span style={{ fontWeight: 700 }}>{proj.title}</span>
+              <span>{proj.date}</span>
+            </div>
+            <BulletList items={proj.points} />
           </div>
-          <BulletList items={proj.points} />
-        </div>
-      ))}
+        ))}
 
       <SectionTitle>Technical Projects</SectionTitle>
-      {data.projects.slice(Math.ceil(data.projects.length / 2)).map((proj, i) => (
-        <div key={i} style={{ marginBottom: "6pt" }}>
-          <div style={{ display: "flex", justifyContent: "space-between" }}>
-            <span style={{ fontWeight: 700 }}>{proj.title}</span>
-            <span>{proj.date}</span>
+      {data.projects
+        .slice(Math.ceil(data.projects.length / 2))
+        .map((proj, i) => (
+          <div key={i} style={{ marginBottom: "6pt" }}>
+            <div style={{ display: "flex", justifyContent: "space-between" }}>
+              <span style={{ fontWeight: 700 }}>{proj.title}</span>
+              <span>{proj.date}</span>
+            </div>
+            <BulletList items={proj.points} />
           </div>
-          <BulletList items={proj.points} />
-        </div>
-      ))}
+        ))}
 
-      <SectionTitle>Platforms, Languages, Technologies &amp; Tools Worked</SectionTitle>
+      <SectionTitle>
+        Platforms, Languages, Technologies &amp; Tools Worked
+      </SectionTitle>
       <SkillsList skills={data.skills} type="2page" />
     </PageContainer>
 
     {/* Page 2 */}
     <PageContainer pageNumber={2} totalPages={2}>
       <SectionTitle>Courses Undertaken</SectionTitle>
-      <CoursesBlock core={data.coreCourses} breadth={data.breadthCourses} type="2page" />
+      <CoursesBlock
+        core={data.coreCourses}
+        breadth={data.breadthCourses}
+        type="2page"
+      />
       <div style={{ marginTop: "4pt", fontSize: "9pt", fontStyle: "italic" }}>
         * Courses marked are ongoing in current semester
       </div>
