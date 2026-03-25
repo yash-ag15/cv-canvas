@@ -18,7 +18,7 @@ const SectionHeader = ({ icon: Icon, title }: { icon: React.ElementType; title: 
   </div>
 );
 
-const CVForm = ({ data, onChange,type }: CVFormProps) => {
+const CVForm = ({ data, onChange, type }: CVFormProps) => {
   const update = <K extends keyof CVData>(key: K, value: CVData[K]) => {
     onChange({ ...data, [key]: value });
   };
@@ -214,107 +214,256 @@ const CVForm = ({ data, onChange,type }: CVFormProps) => {
       </section>
 
       {/* Projects */}
+      {/* Projects */}
       <section>
         <SectionHeader icon={FolderOpen} title="Projects" />
+
         {data.projects.map((proj, i) => (
           <div key={i} className="mb-4 p-3 rounded-lg bg-muted/50 border border-border">
+
+            {/* Title + Date */}
             <div className="flex justify-between items-start mb-2">
               <div className="grid grid-cols-2 gap-2 flex-1">
+
                 <div>
                   <Label className="text-xs text-muted-foreground">Title</Label>
-                  <Input value={proj.title} onChange={(e) => {
-                    const updated = [...data.projects];
-                    updated[i] = { ...proj, title: e.target.value };
-                    update("projects", updated);
-                  }} />
+                  <Input
+                    value={proj.title}
+                    onChange={(e) => {
+                      const updated = [...data.projects];
+                      updated[i] = { ...proj, title: e.target.value };
+                      update("projects", updated);
+                    }}
+                  />
                 </div>
+
                 <div>
                   <Label className="text-xs text-muted-foreground">Date</Label>
-                  <Input value={proj.date} onChange={(e) => {
-                    const updated = [...data.projects];
-                    updated[i] = { ...proj, date: e.target.value };
-                    update("projects", updated);
-                  }} />
+                  <Input
+                    value={proj.date}
+                    onChange={(e) => {
+                      const updated = [...data.projects];
+                      updated[i] = { ...proj, date: e.target.value };
+                      update("projects", updated);
+                    }}
+                  />
                 </div>
+
               </div>
+
               {data.projects.length > 1 && (
-                <Button variant="ghost" size="icon" className="h-9 w-9 text-muted-foreground hover:text-destructive shrink-0 ml-2" onClick={() => {
-                  update("projects", data.projects.filter((_, j) => j !== i));
-                }}>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-9 w-9 text-muted-foreground hover:text-destructive shrink-0 ml-2"
+                  onClick={() => {
+                    update("projects", data.projects.filter((_, j) => j !== i));
+                  }}
+                >
                   <Trash2 className="w-3.5 h-3.5" />
                 </Button>
               )}
             </div>
-            <Label className="text-xs text-muted-foreground">Points (one per line)</Label>
-            <Textarea value={proj.points.join("\n")} rows={3} onChange={(e) => {
-              const updated = [...data.projects];
-              updated[i] = { ...proj, points: e.target.value.split("\n") };
-              update("projects", updated);
-            }} />
+
+            {/* 🔥 Project Type (ONLY 2 PAGE) */}
+            {type === "2page" && (
+              <div className="mb-2">
+                <Label className="text-xs text-muted-foreground">Project Type</Label>
+                <select
+                  className="w-full border rounded px-2 py-1 text-sm"
+                  value={proj.type}
+                  onChange={(e) => {
+                    const updated = [...data.projects];
+                    updated[i] = {
+                      ...proj,
+                      type: e.target.value as "academic" | "technical",
+                    };
+                    update("projects", updated);
+                  }}
+                >
+                  <option value="technical">Technical Project</option>
+                  <option value="academic">Academic Project</option>
+                </select>
+              </div>
+            )}
+
+            {/* 🔥 Tech Stack */}
+            <div className="mb-2">
+              <Label className="text-xs text-muted-foreground">
+                Tech Stack (optional)
+              </Label>
+              <Input
+                value={proj.techStack || ""}
+                onChange={(e) => {
+                  const updated = [...data.projects];
+                  updated[i] = { ...proj, techStack: e.target.value };
+                  update("projects", updated);
+                }}
+              />
+            </div>
+
+            {/* 🔥 GitHub Links */}
+            {proj.githubLinks?.map((repo, j) => (
+              <div key={j} className="flex gap-2 mb-2">
+                <Input
+                  placeholder="Repo Name (Frontend / Backend)"
+                  value={repo.label}
+                  onChange={(e) => {
+                    const updated = [...data.projects];
+
+                    const updatedLinks = [...(updated[i].githubLinks || [])];
+                    updatedLinks[j] = {
+                      ...updatedLinks[j],
+                      label: e.target.value,
+                    };
+
+                    updated[i] = {
+                      ...updated[i],
+                      githubLinks: updatedLinks,
+                    };
+
+                    update("projects", updated);
+                  }}
+                />
+                <Input
+                  placeholder="GitHub URL"
+                  value={repo.url}
+                  onChange={(e) => {
+                    const updated = [...data.projects];
+
+                    const updatedLinks = [...(updated[i].githubLinks || [])];
+                    updatedLinks[j] = {
+                      ...updatedLinks[j],
+                      url: e.target.value,
+                    };
+
+                    updated[i] = {
+                      ...updated[i],
+                      githubLinks: updatedLinks,
+                    };
+
+                    update("projects", updated);
+                  }}
+                />
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => {
+                    const updated = [...data.projects];
+
+                    const updatedLinks = (updated[i].githubLinks || []).filter(
+                      (_, idx) => idx !== j
+                    );
+
+                    updated[i] = {
+                      ...updated[i],
+                      githubLinks: updatedLinks,
+                    };
+
+                    update("projects", updated);
+                  }}
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </Button>
+              </div>
+            ))}
+
+            {/* Add Repo Button */}
+            <Button
+              variant="outline"
+              size="sm"
+              className="text-xs mb-2"
+              onClick={() => {
+                const updated = [...data.projects];
+
+                updated[i] = {
+                  ...updated[i],
+                  githubLinks: [
+                    ...(updated[i].githubLinks || []),
+                    { label: "", url: "" },
+                  ],
+                };
+
+                update("projects", updated);
+              }}
+            >
+              + Add Repo
+            </Button>
+
+            {/* Points */}
+            <Label className="text-xs text-muted-foreground">
+              Points (one per line)
+            </Label>
+            <Textarea
+              value={proj.points.join("\n")}
+              rows={3}
+              onChange={(e) => {
+                const updated = [...data.projects];
+                updated[i] = {
+                  ...proj,
+                  points: e.target.value.split("\n"),
+                };
+                update("projects", updated);
+              }}
+            />
           </div>
         ))}
-        <Button variant="outline" size="sm" className="text-xs" onClick={() => {
-          update("projects", [...data.projects, { title: "", date: "", points: [""] }]);
-        }}>
+
+        {/* 🔥 Add Project Button (UPDATED) */}
+        <Button
+          variant="outline"
+          size="sm"
+          className="text-xs"
+          onClick={() => {
+            update("projects", [
+              ...data.projects,
+              {
+                title: "",
+                date: "",
+                points: [""],
+                type: "technical",
+                techStack: "",
+                githubLinks: [],
+              },
+            ]);
+          }}
+        >
           <Plus className="w-3 h-3 mr-1" /> Add Project
         </Button>
       </section>
 
-      {/* Skills */}
-      <section>
-        <SectionHeader icon={Wrench} title="Skills / Platforms" />
-        <div className="grid grid-cols-1 gap-3">
-          <div>
-            <Label className="text-xs text-muted-foreground">Operating Systems</Label>
-            <Input value={data.skills.os} onChange={(e) => update("skills", { ...data.skills, os: e.target.value })} />
-          </div>
-          <div>
-            <Label className="text-xs text-muted-foreground">Programming Skills</Label>
-            <Input value={data.skills.programming} onChange={(e) => update("skills", { ...data.skills, programming: e.target.value })} />
-          </div>
-          <div>
-            <Label className="text-xs text-muted-foreground">Web Technologies</Label>
-            <Input value={data.skills.web} onChange={(e) => update("skills", { ...data.skills, web: e.target.value })} />
-          </div>
-          <div>
-            <Label className="text-xs text-muted-foreground">Software / Tools</Label>
-            <Input value={data.skills.software} onChange={(e) => update("skills", { ...data.skills, software: e.target.value })} />
-          </div>
-        </div>
-      </section>
-
       {/* Courses */}
-     {type === "2page" && (
-  <section>
-    <SectionHeader icon={BookOpen} title="Courses Undertaken" />
-    <div className="grid grid-cols-2 gap-4">
-      <div>
-        <Label className="text-xs text-muted-foreground font-semibold">
-          Core Courses (one per line)
-        </Label>
-        <Textarea
-          value={data.coreCourses.join("\n")}
-          rows={5}
-          onChange={(e) =>
-            update("coreCourses", e.target.value.split("\n"))
-          }
-        />
-      </div>
-      <div>
-        <Label className="text-xs text-muted-foreground font-semibold">
-          Breadth / Elective Courses (one per line)
-        </Label>
-        <Textarea
-          value={data.breadthCourses.join("\n")}
-          rows={5}
-          onChange={(e) =>
-            update("breadthCourses", e.target.value.split("\n"))
-          }
-        />
-      </div>
-    </div>
-  </section>
-)}
+      {type === "2page" && (
+        <section>
+          <SectionHeader icon={BookOpen} title="Courses Undertaken" />
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <Label className="text-xs text-muted-foreground font-semibold">
+                Core Courses (one per line)
+              </Label>
+              <Textarea
+                value={data.coreCourses.join("\n")}
+                rows={5}
+                onChange={(e) =>
+                  update("coreCourses", e.target.value.split("\n"))
+                }
+              />
+            </div>
+            <div>
+              <Label className="text-xs text-muted-foreground font-semibold">
+                Breadth / Elective Courses (one per line)
+              </Label>
+              <Textarea
+                value={data.breadthCourses.join("\n")}
+                rows={5}
+                onChange={(e) =>
+                  update("breadthCourses", e.target.value.split("\n"))
+                }
+              />
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Positions of Responsibility */}
       <section>

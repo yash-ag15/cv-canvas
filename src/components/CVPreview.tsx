@@ -224,13 +224,49 @@ const ExperienceBlock = ({ entries }: { entries: CVData["experience"] }) =>
     </div>
   ));
 
-const ProjectBlock = ({ projects }: { projects: CVData["projects"] }) =>
+const ProjectBlock = ({ projects }) =>
   projects.map((proj, i) => (
     <div key={i} style={{ marginBottom: "6pt" }}>
+      
+      {/* Title + Date */}
       <div style={{ display: "flex", justifyContent: "space-between" }}>
         <span style={{ fontWeight: 700 }}>{proj.title}</span>
         <span>{proj.date}</span>
       </div>
+
+      {/* 🔥 Tech Stack */}
+      {proj.techStack && (
+        <div style={{ fontSize: "9.5pt" }}>
+          <span style={{ fontWeight: 700 }}>Tech Stack: </span>
+          {proj.techStack}
+        </div>
+      )}
+
+      {/* 🔥 GitHub Links */}
+      {proj.githubLinks && proj.githubLinks.length > 0 && (
+        <div style={{ fontSize: "9.5pt" }}>
+          <span style={{ fontWeight: 700 }}>GitHub: </span>
+          {proj.githubLinks
+            .filter(r => r.url)
+            .map((repo, i, arr) => (
+              <span key={i}>
+                <a
+                  href={repo.url}
+                  style={{
+                    color: "#0000EE",
+                    textDecoration: "underline",
+                  }}
+                  target="_blank"
+                >
+                  {repo.label || "Repo"}
+                </a>
+                {i !== arr.length - 1 && " | "}
+              </span>
+            ))}
+        </div>
+      )}
+
+      {/* Points */}
       <BulletList items={proj.points} />
     </div>
   ));
@@ -363,31 +399,101 @@ const TwoPagePreview = ({ data }: { data: CVData }) => (
       <SectionTitle>Scholastic Achievements</SectionTitle>
       <BulletList items={data.achievements} />
 
-      <SectionTitle>Academic Projects</SectionTitle>
-      {data.projects
-        .slice(0, Math.ceil(data.projects.length / 2))
-        .map((proj, i) => (
-          <div key={i} style={{ marginBottom: "6pt" }}>
-            <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <span style={{ fontWeight: 700 }}>{proj.title}</span>
-              <span>{proj.date}</span>
-            </div>
-            <BulletList items={proj.points} />
+     {/* Academic Projects */}
+{data.projects.some(p => p.type === "academic") && (
+  <>
+    <SectionTitle>Academic Projects</SectionTitle>
+    {data.projects
+      .filter(p => p.type === "academic")
+      .map((proj, i) => (
+        <div key={i} style={{ marginBottom: "6pt" }}>
+          <div style={{ display: "flex", justifyContent: "space-between" }}>
+            <span style={{ fontWeight: 700 }}>{proj.title}</span>
+            <span>{proj.date}</span>
           </div>
-        ))}
 
-      <SectionTitle>Technical Projects</SectionTitle>
-      {data.projects
-        .slice(Math.ceil(data.projects.length / 2))
-        .map((proj, i) => (
-          <div key={i} style={{ marginBottom: "6pt" }}>
-            <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <span style={{ fontWeight: 700 }}>{proj.title}</span>
-              <span>{proj.date}</span>
+          {/* Tech Stack */}
+          {proj.techStack && (
+            <div style={{ fontSize: "9.5pt" }}>
+              <span style={{ fontWeight: 700 }}>Tech Stack: </span>
+              {proj.techStack}
             </div>
-            <BulletList items={proj.points} />
+          )}
+
+          {/* GitHub */}
+          {proj.githubLinks && proj.githubLinks.some(r => r.url) && (
+            <div style={{ fontSize: "9.5pt" }}>
+              <span style={{ fontWeight: 700 }}>GitHub: </span>
+              {proj.githubLinks
+                .filter(r => r.url)
+                .map((repo, i, arr) => (
+                  <span key={i}>
+                    <a
+                      href={repo.url}
+                      style={{ color: "#0000EE", textDecoration: "underline" }}
+                      target="_blank"
+                    >
+                      {repo.label || "Repo"}
+                    </a>
+                    {i !== arr.length - 1 && " | "}
+                  </span>
+                ))}
+            </div>
+          )}
+
+          <BulletList items={proj.points} />
+        </div>
+      ))}
+  </>
+)}
+
+{/* Technical Projects */}
+{data.projects.some(p => p.type === "technical") && (
+  <>
+    <SectionTitle>Technical Projects</SectionTitle>
+    {data.projects
+      .filter(p => p.type === "technical")
+      .map((proj, i) => (
+        <div key={i} style={{ marginBottom: "6pt" }}>
+          <div style={{ display: "flex", justifyContent: "space-between" }}>
+            <span style={{ fontWeight: 700 }}>{proj.title}</span>
+            <span>{proj.date}</span>
           </div>
-        ))}
+
+          {/* Tech Stack */}
+          {proj.techStack && (
+            <div style={{ fontSize: "9.5pt" }}>
+              <span style={{ fontWeight: 700 }}>Tech Stack: </span>
+              {proj.techStack}
+            </div>
+          )}
+
+          {/* GitHub */}
+          {proj.githubLinks && proj.githubLinks.some(r => r.url) && (
+            <div style={{ fontSize: "9.5pt" }}>
+              <span style={{ fontWeight: 700 }}>GitHub: </span>
+              {proj.githubLinks
+                .filter(r => r.url)
+                .map((repo, i, arr) => (
+                  <span key={i}>
+                    <a
+                      href={repo.url}
+                      style={{ color: "#0000EE", textDecoration: "underline" }}
+                      target="_blank"
+                    >
+                      {repo.label || "Repo"}
+                    </a>
+                    {i !== arr.length - 1 && " | "}
+                  </span>
+                ))}
+            </div>
+          )}
+
+          <BulletList items={proj.points} />
+        </div>
+      ))}
+  </>
+)}
 
       <SectionTitle>
         Platforms, Languages, Technologies &amp; Tools Worked

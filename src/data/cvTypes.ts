@@ -17,6 +17,12 @@ export interface ProjectEntry {
   title: string;
   date: string;
   points: string[];
+   type: "academic" | "technical";
+  techStack?: string;
+  githubLinks?: {
+    label: string;
+    url: string;
+  }[];
 }
 
 export interface CVData {
@@ -112,6 +118,9 @@ export const defaultOnePageData: CVData = {
         "Processed real-world datasets and visualized insights.",
         "Deployed the project using modern tools.",
       ],
+      type: "academic",
+  techStack: "",
+  githubLinks: [{ label: "", url: "" }]
     },
     {
       title: "Web Application",
@@ -121,6 +130,9 @@ export const defaultOnePageData: CVData = {
         "Used modern frontend and backend frameworks.",
         "Deployed the application on a cloud platform.",
       ],
+      type: "academic",
+  techStack: "",
+  githubLinks: [{ label: "", url: "" }]
     },
   ],
 
@@ -197,6 +209,9 @@ export const defaultTwoPageData: CVData = {
         "Achieved 95% accuracy on the test dataset.",
         "Deployed as a REST API using Flask.",
       ],
+      type: "technical",
+  techStack: "",
+  githubLinks: [{ label: "", url: "" }]
     },
     {
       title: "Mobile Application",
@@ -206,6 +221,9 @@ export const defaultTwoPageData: CVData = {
         "Integrated push notifications and real-time chat features.",
         "Published on Google Play Store with 1000+ downloads.",
       ],
+      type: "technical",
+  techStack: "",
+  githubLinks: [{ label: "", url: "" }]
     },
   ],
   skills: {
