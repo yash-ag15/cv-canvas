@@ -140,6 +140,16 @@ const Index = () => {
           <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-foreground">
             Craft Your Perfect <span className="text-primary">Academic CV</span>
           </h1>
+          <p>If you also want to rename your documents in college format
+          <span> </span>
+             <a 
+            href="https://prd-document-renamer-sgsits.netlify.app"
+    target="_blank"
+    rel="noopener noreferrer"
+    className="text-primary underline hover:text-primary/80">Document Renamer
+          </a>
+           </p>
+         
         </div>
       </section>
 
