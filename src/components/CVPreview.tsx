@@ -122,12 +122,11 @@ const Header = ({ data }: { data: CVData }) => (
       style={{
         width: "44%",
         lineHeight: 1.25,
-        fontSize: "9pt",
       }}
     >
       <div
         style={{
-          fontSize: "10pt",
+          fontSize: "11pt",
           fontWeight: 700,
           marginBottom: "2pt",
         }}
@@ -152,7 +151,6 @@ const Header = ({ data }: { data: CVData }) => (
         width: "44%",
         marginLeft: "auto",
         lineHeight: 1.25,
-        fontSize: "9pt",
       }}
     >
       <div style={{ fontWeight: 700 }}>Enrollment No.: {data.enrollmentNo}</div>
