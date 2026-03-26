@@ -137,7 +137,7 @@ const Header = ({ data }: { data: CVData }) => (
       <div style={{ fontWeight: 700 }}>{data.ugYear}</div>
       <div style={{ fontWeight: 700 }}>{data.college}</div>
       <div style={{ fontWeight: 700 }}>D.O.B.: {data.dob}</div>
-      <div style={{ fontWeight: 700 }}>
+      <div style={{ fontWeight: 700, whiteSpace: "nowrap" }}>
         Email:{" "}
         <span style={{ color: "#0000EE", textDecoration: "underline" }}>
           {data.email}
