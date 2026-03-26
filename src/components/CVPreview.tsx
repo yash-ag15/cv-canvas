@@ -11,7 +11,6 @@ const SectionTitle = ({ children }: { children: React.ReactNode }) => (
       style={{
         fontSize: "12pt",
         fontWeight: 700,
-        textTransform: "uppercase",
         letterSpacing: "0.5pt",
         paddingBottom: "2pt",
         borderBottom: "1pt solid #000",
