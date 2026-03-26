@@ -117,7 +117,7 @@ const Header = ({ data }: { data: CVData }) => (
     >
       <div
         style={{
-          fontSize: "15pt",
+          fontSize: "11pt",
           fontWeight: 700,
           marginBottom: "2pt", //  small gap
         }}

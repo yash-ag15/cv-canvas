@@ -122,15 +122,7 @@ export const defaultOnePageData: CVData = {
         "Collaborated with cross-functional teams.",
       ],
     },
-    {
-      company: "NGO / Startup Name",
-      role: "",
-      duration: "Month Year – Month Year",
-      points: [
-        "Contributed to meaningful social/technical work.",
-        "Gained hands-on practical experience.",
-      ],
-    },
+  
   ],
 
   projects: [
@@ -188,8 +180,7 @@ export const defaultOnePageData: CVData = {
       duration: "April 2024 – Present",
       points: [
         "Led a team for college technical events.",
-        "Organized workshops and coding competitions.",
-        "Managed technical logistics for fests.",
+      
       ],
     },
   ],
@@ -225,25 +216,8 @@ export const defaultTwoPageData: CVData = {
         "Wrote comprehensive unit and integration tests.",
       ],
     },
-    {
-      company: "NGO / Startup Name",
-      role: "Full Stack Developer Intern",
-      duration: "Month Year – Month Year",
-      points: [
-        "Contributed to meaningful social/technical work impacting 10,000+ users.",
-        "Gained hands-on practical experience with agile methodologies.",
-        "Designed and implemented RESTful APIs.",
-      ],
-    },
-    {
-      company: "Freelance / Open Source",
-      role: "Contributor",
-      duration: "Month Year – Month Year",
-      points: [
-        "Contributed to open-source projects on GitHub.",
-        "Fixed critical bugs and improved documentation.",
-      ],
-    },
+    
+  
   ],
   projects: [
     ...defaultOnePageData.projects,
@@ -306,14 +280,7 @@ export const defaultTwoPageData: CVData = {
         "Managed technical logistics for annual tech fest with 2000+ participants.",
       ],
     },
-    {
-      title: "Class Representative",
-      duration: "Aug 2023 – Present",
-      points: [
-        "Acted as liaison between students and faculty.",
-        "Coordinated academic schedules and resolved student concerns.",
-      ],
-    },
+   
   ],
   extracurricular: [
     {
