@@ -22,7 +22,6 @@ const SectionTitle = ({ children }: { children: React.ReactNode }) => (
   </div>
 );
 
-
 const BulletList = ({ items }: { items: string[] }) => {
   const filtered = items.filter(Boolean);
   if (!filtered.length) return null;
@@ -96,6 +95,7 @@ const Header = ({ data }: { data: CVData }) => (
       display: "flex",
       alignItems: "flex-start",
       marginBottom: "8pt",
+      marginLeft: "-14pt",
     }}
   >
     {/* Logo */}
@@ -121,14 +121,15 @@ const Header = ({ data }: { data: CVData }) => (
     <div
       style={{
         width: "44%",
-        lineHeight: 1.25, //  tighter spacing
+        lineHeight: 1.25,
+        fontSize: "9pt",
       }}
     >
       <div
         style={{
-          fontSize: "11pt",
+          fontSize: "10pt",
           fontWeight: 700,
-          marginBottom: "2pt", //  small gap
+          marginBottom: "2pt",
         }}
       >
         {data.name}
@@ -137,7 +138,7 @@ const Header = ({ data }: { data: CVData }) => (
       <div style={{ fontWeight: 700 }}>{data.ugYear}</div>
       <div style={{ fontWeight: 700 }}>{data.college}</div>
       <div style={{ fontWeight: 700 }}>D.O.B.: {data.dob}</div>
-      <div style={{ fontWeight: 700, whiteSpace: "nowrap" }}>
+      <div style={{ fontWeight: 700 }}>
         Email:{" "}
         <span style={{ color: "#0000EE", textDecoration: "underline" }}>
           {data.email}
@@ -150,7 +151,8 @@ const Header = ({ data }: { data: CVData }) => (
       style={{
         width: "44%",
         marginLeft: "auto",
-        lineHeight: 1.25, //  match left
+        lineHeight: 1.25,
+        fontSize: "9pt",
       }}
     >
       <div style={{ fontWeight: 700 }}>Enrollment No.: {data.enrollmentNo}</div>
