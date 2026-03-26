@@ -19,6 +19,7 @@ import {
   type CVData,
 } from "@/data/cvTypes";
 
+
 const tabs = [
   { id: "1page" as const, label: "1 Page CV", icon: FileText },
   { id: "2page" as const, label: "2 Page CV", icon: Files },
