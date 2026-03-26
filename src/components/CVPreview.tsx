@@ -22,6 +22,7 @@ const SectionTitle = ({ children }: { children: React.ReactNode }) => (
   </div>
 );
 
+
 const BulletList = ({ items }: { items: string[] }) => {
   const filtered = items.filter(Boolean);
   if (!filtered.length) return null;
