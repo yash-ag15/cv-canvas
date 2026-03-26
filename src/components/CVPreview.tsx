@@ -112,14 +112,14 @@ const Header = ({ data }: { data: CVData }) => (
     <div
       style={{
         width: "44%",
-        lineHeight: 1.25, // 🔥 tighter spacing
+        lineHeight: 1.25, //  tighter spacing
       }}
     >
       <div
         style={{
           fontSize: "15pt",
           fontWeight: 700,
-          marginBottom: "2pt", // 🔥 small gap
+          marginBottom: "2pt", //  small gap
         }}
       >
         {data.name}
@@ -145,7 +145,7 @@ const Header = ({ data }: { data: CVData }) => (
       style={{
         width: "44%",
         marginLeft: "auto",
-        lineHeight: 1.25, // 🔥 match left
+        lineHeight: 1.25, //  match left
       }}
     >
       <div style={{ fontWeight: 700 }}>Enrollment No.: {data.enrollmentNo}</div>
@@ -193,7 +193,7 @@ const EducationTable = ({ education }: { education: CVData["education"] }) => (
           <div style={{ width: "18%" }}>{edu.university}</div>
           <div style={{ width: "28%" }}>{edu.institute}</div>
           <div style={{ width: "16%" }}>{edu.year}</div>
-          <div style={{ width: "18%", textAlign: "right" }}>{edu.score}</div>
+          <div style={{ width: "14%", textAlign: "right" }}>{edu.score}</div>
         </div>
       </div>
     ))}
