@@ -10,10 +10,7 @@ import {
 } from "@/components/ui/tooltip";
 import { toast } from "sonner";
 import CVForm from "@/components/CVForm";
-import CVPreview, {
-  OnePagePreview,
-  TwoPagePreview,
-} from "@/components/CVPreview";
+import CVPreview from "@/components/CVPreview";
 import {
   defaultOnePageData,
   defaultTwoPageData,
@@ -78,10 +75,25 @@ const Index = () => {
   const handlePrint = useCallback(() => {
     if (!printRef.current) return;
 
+    const isDefaultName =
+      currentData.name === "Your Name Here" || !currentData.name.trim();
+    if (!isDefaultName) {
+      posthog.identify(currentData.name, {
+        name: currentData.name,
+        department: currentData.department,
+        ugYear: currentData.ugYear,
+      });
+    }
+
     posthog.capture(
       activeTab === "1page"
         ? "one_page_cv_downloaded"
         : "two_page_cv_downloaded",
+      {
+        name: isDefaultName ? undefined : currentData.name,
+        department: currentData.department,
+        ugYear: currentData.ugYear,
+      },
     );
     const content = printRef.current.innerHTML;
     const win = window.open("", "_blank", "width=900,height=700");
@@ -226,7 +238,11 @@ const Index = () => {
             </div>
 
             <div className="h-[82vh] overflow-y-auto">
-              <CVPreview data={currentData} type={activeTab} printRef={printRef} />
+              <CVPreview
+                data={currentData}
+                type={activeTab}
+                printRef={printRef}
+              />
             </div>
           </div>
         </div>
