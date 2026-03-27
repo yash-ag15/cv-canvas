@@ -104,6 +104,8 @@ const Index = () => {
   window.addEventListener('load', function() {
     window.focus();
     window.print();
+  });
+  window.addEventListener('afterprint', function() {
     window.close();
   });
 </script>
