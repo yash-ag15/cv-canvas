@@ -105,13 +105,16 @@ const Index = () => {
     window.focus();
     window.print();
   });
-  window.addEventListener('afterprint', function() {
+  window.addxEventListener('afterprint', function() {
     window.close();
   });
 </script>
 </body>
 </html>`);
     win.document.close();
+    win.addEventListener('afterprint', () => {
+      toast.success('PDF saved successfully!');
+    });
   }, [activeTab]);
 
   return (
