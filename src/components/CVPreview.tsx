@@ -1,8 +1,10 @@
+import { useState, useLayoutEffect, useRef, forwardRef } from "react";
 import type { CVData } from "@/data/cvTypes";
 
 interface CVPreviewProps {
   data: CVData;
   type: "1page" | "2page";
+  printRef?: React.RefObject<HTMLDivElement>;
 }
 
 const SectionTitle = ({ children }: { children: React.ReactNode }) => (
@@ -42,18 +44,17 @@ const BulletList = ({ items }: { items: string[] }) => {
   );
 };
 
-const PageContainer = ({
-  children,
-  pageNumber,
-  totalPages,
-  breakAfter = false,
-}: {
-  children: React.ReactNode;
-  pageNumber?: number;
-  totalPages?: number;
-  breakAfter?: boolean;
-}) => (
+const PageContainer = forwardRef<
+  HTMLDivElement,
+  {
+    children: React.ReactNode;
+    pageNumber?: number;
+    totalPages?: number;
+    breakAfter?: boolean;
+  }
+>(({ children, pageNumber, totalPages, breakAfter = false }, ref) => (
   <div
+    ref={ref}
     className={`cv-page${breakAfter ? " cv-page-break" : ""}`}
     style={{
       width: "210mm",
@@ -87,7 +88,7 @@ const PageContainer = ({
       </div>
     )}
   </div>
-);
+));
 
 const Header = ({ data }: { data: CVData }) => (
   <div
@@ -429,194 +430,244 @@ export const OnePagePreview = ({ data }: { data: CVData }) => (
 );
 
 /* ======================== 2-PAGE CV ======================== */
-export const TwoPagePreview = ({ data }: { data: CVData }) => (
-  <div
-    className="cv-pages-wrapper"
-    style={{ display: "flex", flexDirection: "column", gap: "24px" }}
-  >
-    {/* Page 1 */}
-    <PageContainer pageNumber={1} totalPages={2} breakAfter={true}>
-      <Header data={data} />
+const MOVEABLE_SECTIONS = [
+  "skills",
+  "technical",
+  "academic",
+  "experience",
+] as const;
+type MoveableSection = (typeof MOVEABLE_SECTIONS)[number];
 
-      {data.education && data.education.length > 0 && (
-        <>
-          <SectionTitle>Academic Details</SectionTitle>
-          <EducationTable education={data.education} />
-        </>
-      )}
-
-      {data.achievements && data.achievements.filter(Boolean).length > 0 && (
-        <>
-          <SectionTitle>Scholastic Achievements</SectionTitle>
-          <BulletList items={data.achievements} />
-        </>
-      )}
-
-      {/* Academic Projects */}
-      {data.projects.some((p) => p.type === "academic") && (
-        <>
-          <SectionTitle>Academic Projects</SectionTitle>
-          {data.projects
-            .filter((p) => p.type === "academic")
-            .map((proj, i) => {
-              const filledLinks = proj.githubLinks?.filter((r) => r.url) ?? [];
-              return (
-                <div key={i} style={{ marginBottom: "6pt" }}>
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "baseline",
-                    }}
-                  >
-                    <span>
-                      <span style={{ fontWeight: 700 }}>{proj.title}</span>
-                      {proj.techStack && (
-                        <span
-                          style={{ fontSize: "8.5pt", fontStyle: "italic" }}
-                        >
-                          {" "}
-                          | {proj.techStack}
-                        </span>
-                      )}
-                      {filledLinks.length > 0 && (
-                        <span style={{ fontSize: "8.5pt" }}>
-                          {" | "}
-                          {filledLinks.map((repo, j, arr) => (
-                            <span key={j}>
-                              <a
-                                href={repo.url}
-                                style={{
-                                  color: "#0000EE",
-                                  textDecoration: "underline",
-                                }}
-                                target="_blank"
-                              >
-                                {repo.label || "GitHub"}
-                              </a>
-                              {j !== arr.length - 1 && " | "}
-                            </span>
-                          ))}
-                        </span>
-                      )}
-                    </span>
-                    <span>{proj.date}</span>
-                  </div>
-                  <BulletList items={proj.points} />
-                </div>
-              );
-            })}
-        </>
-      )}
-
-      {/* Technical Projects */}
-      {data.projects.some((p) => p.type === "technical") && (
-        <>
-          <SectionTitle>Technical Projects</SectionTitle>
-          {data.projects
-            .filter((p) => p.type === "technical")
-            .map((proj, i) => {
-              const filledLinks = proj.githubLinks?.filter((r) => r.url) ?? [];
-              return (
-                <div key={i} style={{ marginBottom: "6pt" }}>
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "baseline",
-                    }}
-                  >
-                    <span>
-                      <span style={{ fontWeight: 700 }}>{proj.title}</span>
-                      {proj.techStack && (
-                        <span
-                          style={{ fontSize: "8.5pt", fontStyle: "italic" }}
-                        >
-                          {" "}
-                          | {proj.techStack}
-                        </span>
-                      )}
-                      {filledLinks.length > 0 && (
-                        <span style={{ fontSize: "8.5pt" }}>
-                          {" | "}
-                          {filledLinks.map((repo, j, arr) => (
-                            <span key={j}>
-                              <a
-                                href={repo.url}
-                                style={{
-                                  color: "#0000EE",
-                                  textDecoration: "underline",
-                                }}
-                                target="_blank"
-                              >
-                                {repo.label || "GitHub"}
-                              </a>
-                              {j !== arr.length - 1 && " | "}
-                            </span>
-                          ))}
-                        </span>
-                      )}
-                    </span>
-                    <span>{proj.date}</span>
-                  </div>
-                  <BulletList items={proj.points} />
-                </div>
-              );
-            })}
-        </>
-      )}
-
-      {(data.skills.os ||
-        data.skills.programming ||
-        data.skills.web ||
-        data.skills.software) && (
-        <>
-          <SectionTitle>
-            Platforms, Languages, Technologies &amp; Tools Worked
-          </SectionTitle>
-          <SkillsList skills={data.skills} type="2page" />
-        </>
-      )}
-    </PageContainer>
-
-    {/* Page 2 */}
-    <PageContainer pageNumber={2} totalPages={2}>
-      {((data.coreCourses && data.coreCourses.filter(Boolean).length > 0) ||
-        (data.breadthCourses &&
-          data.breadthCourses.filter(Boolean).length > 0)) && (
-        <>
-          <SectionTitle>Courses Undertaken</SectionTitle>
-          <CoursesBlock
-            core={data.coreCourses}
-            breadth={data.breadthCourses}
-            type="2page"
-          />
+const renderProjectList = (
+  projects: CVData["projects"],
+  type: "academic" | "technical",
+) =>
+  projects
+    .filter((p) => p.type === type)
+    .map((proj, i) => {
+      const filledLinks = proj.githubLinks?.filter((r) => r.url) ?? [];
+      return (
+        <div key={i} style={{ marginBottom: "6pt" }}>
           <div
-            style={{ marginTop: "4pt", fontSize: "9pt", fontStyle: "italic" }}
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "baseline",
+            }}
           >
-            * Courses marked are ongoing in current semester
+            <span>
+              <span style={{ fontWeight: 700 }}>{proj.title}</span>
+              {proj.techStack && (
+                <span style={{ fontSize: "8.5pt", fontStyle: "italic" }}>
+                  {" "}
+                  | {proj.techStack}
+                </span>
+              )}
+              {filledLinks.length > 0 && (
+                <span style={{ fontSize: "8.5pt" }}>
+                  {" | "}
+                  {filledLinks.map((repo, j, arr) => (
+                    <span key={j}>
+                      <a
+                        href={repo.url}
+                        style={{
+                          color: "#0000EE",
+                          textDecoration: "underline",
+                        }}
+                        target="_blank"
+                      >
+                        {repo.label || "GitHub"}
+                      </a>
+                      {j !== arr.length - 1 && " | "}
+                    </span>
+                  ))}
+                </span>
+              )}
+            </span>
+            <span>{proj.date}</span>
           </div>
-        </>
-      )}
+          <BulletList items={proj.points} />
+        </div>
+      );
+    });
 
-      {data.positions && data.positions.length > 0 && (
-        <>
-          <SectionTitle>Positions of Responsibility</SectionTitle>
-          <PositionBlock entries={data.positions} />
-        </>
-      )}
+export const TwoPagePreview = ({ data }: { data: CVData }) => {
+  const [page2Overflow, setPage2Overflow] = useState<MoveableSection[]>([]);
+  const prevDataRef = useRef(data);
+  const page1Ref = useRef<HTMLDivElement>(null);
+  const isStable = useRef(false);
 
-      {data.extracurricular && data.extracurricular.length > 0 && (
-        <>
-          <SectionTitle>Extracurricular Activities</SectionTitle>
-          <PositionBlock entries={data.extracurricular} />
-        </>
-      )}
-    </PageContainer>
-  </div>
-);
+  // Reset overflow when data changes (synchronous derived-state pattern)
+  if (prevDataRef.current !== data) {
+    prevDataRef.current = data;
+    setPage2Overflow([]);
+    isStable.current = false;
+  }
 
-const CVPreview = ({ data, type }: CVPreviewProps) => {
+  // After each render, check if page 1 overflows and push next section to page 2.
+  // Stop once stable to prevent re-triggering on unrelated re-renders.
+  useLayoutEffect(() => {
+    if (isStable.current) return;
+    const el = page1Ref.current;
+    if (!el) return;
+    // +20px buffer to absorb subpixel rounding at various zoom levels and font rendering differences
+    if (el.scrollHeight > el.clientHeight + 20) {
+      setPage2Overflow((prev) => {
+        const next = MOVEABLE_SECTIONS.find((s) => !prev.includes(s));
+        if (!next) {
+          isStable.current = true;
+          return prev;
+        }
+        return [...prev, next];
+      });
+    } else {
+      isStable.current = true;
+    }
+  });
+
+  const onP1 = (s: MoveableSection) => !page2Overflow.includes(s);
+  const hasSkills = !!(
+    data.skills.os ||
+    data.skills.programming ||
+    data.skills.web ||
+    data.skills.software
+  );
+  const hasAcademic = data.projects.some((p) => p.type === "academic");
+  const hasTechnical = data.projects.some((p) => p.type === "technical");
+  const hasExperience = data.experience.some((e) => e.company);
+
+  return (
+    <div
+      className="cv-pages-wrapper"
+      style={{ display: "flex", flexDirection: "column", gap: "24px" }}
+    >
+      {/* Page 1 */}
+      <PageContainer
+        ref={page1Ref}
+        pageNumber={1}
+        totalPages={2}
+        breakAfter={true}
+      >
+        <Header data={data} />
+
+        {data.education && data.education.length > 0 && (
+          <>
+            <SectionTitle>Academic Details</SectionTitle>
+            <EducationTable education={data.education} />
+          </>
+        )}
+
+        {data.achievements && data.achievements.filter(Boolean).length > 0 && (
+          <>
+            <SectionTitle>Scholastic Achievements</SectionTitle>
+            <BulletList items={data.achievements} />
+          </>
+        )}
+
+        {hasExperience && onP1("experience") && (
+          <>
+            <SectionTitle>Work Experience</SectionTitle>
+            <ExperienceBlock entries={data.experience} />
+          </>
+        )}
+
+        {hasAcademic && onP1("academic") && (
+          <>
+            <SectionTitle>Academic Projects</SectionTitle>
+            {renderProjectList(data.projects, "academic")}
+          </>
+        )}
+
+        {hasTechnical && onP1("technical") && (
+          <>
+            <SectionTitle>Technical Projects</SectionTitle>
+            {renderProjectList(data.projects, "technical")}
+          </>
+        )}
+
+        {hasSkills && onP1("skills") && (
+          <>
+            <SectionTitle>
+              Platforms, Languages, Technologies &amp; Tools Worked
+            </SectionTitle>
+            <SkillsList skills={data.skills} type="2page" />
+          </>
+        )}
+      </PageContainer>
+
+      {/* Page 2 */}
+      <PageContainer pageNumber={2} totalPages={2}>
+        {/* Sections pushed from page 1 due to overflow */}
+        {hasExperience && !onP1("experience") && (
+          <>
+            <SectionTitle>Work Experience</SectionTitle>
+            <ExperienceBlock entries={data.experience} />
+          </>
+        )}
+
+        {hasAcademic && !onP1("academic") && (
+          <>
+            <SectionTitle>Academic Projects</SectionTitle>
+            {renderProjectList(data.projects, "academic")}
+          </>
+        )}
+
+        {hasTechnical && !onP1("technical") && (
+          <>
+            <SectionTitle>Technical Projects</SectionTitle>
+            {renderProjectList(data.projects, "technical")}
+          </>
+        )}
+
+        {hasSkills && !onP1("skills") && (
+          <>
+            <SectionTitle>
+              Platforms, Languages, Technologies &amp; Tools Worked
+            </SectionTitle>
+            <SkillsList skills={data.skills} type="2page" />
+          </>
+        )}
+
+        {/* Regular page 2 content */}
+        {((data.coreCourses && data.coreCourses.filter(Boolean).length > 0) ||
+          (data.breadthCourses &&
+            data.breadthCourses.filter(Boolean).length > 0)) && (
+          <>
+            <SectionTitle>Courses Undertaken</SectionTitle>
+            <CoursesBlock
+              core={data.coreCourses}
+              breadth={data.breadthCourses}
+              type="2page"
+            />
+            <div
+              style={{ marginTop: "4pt", fontSize: "9pt", fontStyle: "italic" }}
+            >
+              * Courses marked are ongoing in current semester
+            </div>
+          </>
+        )}
+
+        {data.positions && data.positions.length > 0 && (
+          <>
+            <SectionTitle>Positions of Responsibility</SectionTitle>
+            <PositionBlock entries={data.positions} />
+          </>
+        )}
+
+        {data.extracurricular && data.extracurricular.length > 0 && (
+          <>
+            <SectionTitle>Extracurricular Activities</SectionTitle>
+            <PositionBlock entries={data.extracurricular} />
+          </>
+        )}
+      </PageContainer>
+    </div>
+  );
+};
+
+const PREVIEW_SCALE = 0.72;
+
+const CVPreview = ({ data, type, printRef }: CVPreviewProps) => {
   return (
     <div
       style={{
@@ -631,18 +682,25 @@ const CVPreview = ({ data, type }: CVPreviewProps) => {
         minHeight: "100%",
       }}
     >
-      {/* Container sized to the visual (scaled) dimensions — no extra scroll space */}
+      {/*
+        transform: scale keeps DOM measurements at 100% (same as print),
+        so overflow detection and visual output are fully consistent.
+        The negative margin collapses the extra layout space the transform leaves behind.
+      */}
       <div
         style={{
-          width: "210mm",
-          zoom: 0.65,
+          transformOrigin: "top center",
+          transform: `scale(${PREVIEW_SCALE})`,
+          marginBottom: `calc((${PREVIEW_SCALE} - 1) * 100%)`,
         }}
       >
-        {type === "1page" ? (
-          <OnePagePreview data={data} />
-        ) : (
-          <TwoPagePreview data={data} />
-        )}
+        <div ref={printRef}>
+          {type === "1page" ? (
+            <OnePagePreview data={data} />
+          ) : (
+            <TwoPagePreview data={data} />
+          )}
+        </div>
       </div>
     </div>
   );

@@ -1,4 +1,5 @@
 import { useState, useCallback, useRef, useEffect } from "react";
+import posthog from "posthog-js";
 import { FileText, Files, Printer, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -18,7 +19,6 @@ import {
   defaultTwoPageData,
   type CVData,
 } from "@/data/cvTypes";
-
 
 const tabs = [
   { id: "1page" as const, label: "1 Page CV", icon: FileText },
@@ -78,6 +78,11 @@ const Index = () => {
   const handlePrint = useCallback(() => {
     if (!printRef.current) return;
 
+    posthog.capture(
+      activeTab === "1page"
+        ? "one_page_cv_downloaded"
+        : "two_page_cv_downloaded",
+    );
     const content = printRef.current.innerHTML;
     const win = window.open("", "_blank", "width=900,height=700");
     if (!win) {
@@ -90,6 +95,7 @@ const Index = () => {
 <head>
   <meta charset="utf-8">
   <title>${activeTab === "1page" ? "One Page" : "Two Page"} CV</title>
+  <base href="${window.location.origin}">
   <style>
     @page { size: A4 portrait; margin: 0; }
     html, body { margin: 0; padding: 0; background: white; width: 210mm; }
@@ -105,39 +111,20 @@ const Index = () => {
     window.focus();
     window.print();
   });
-  window.addxEventListener('afterprint', function() {
+  window.addEventListener('afterprint', function() {
     window.close();
   });
 </script>
 </body>
 </html>`);
     win.document.close();
-    win.addEventListener('afterprint', () => {
-      toast.success('PDF saved successfully!');
+    win.addEventListener("afterprint", () => {
+      toast.success("PDF saved successfully!");
     });
   }, [activeTab]);
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Hidden unscaled CV for printing */}
-      <div
-        ref={printRef}
-        style={{
-          position: "absolute",
-          visibility: "hidden",
-          pointerEvents: "none",
-          top: 0,
-          left: 0,
-          zIndex: -1,
-        }}
-        aria-hidden="true"
-      >
-        {activeTab === "1page" ? (
-          <OnePagePreview data={onePageData} />
-        ) : (
-          <TwoPagePreview data={twoPageData} />
-        )}
-      </div>
       {/* Hero */}
       <section className="relative py-6 px-4 text-center overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-b from-primary/5 to-transparent pointer-events-none" />
@@ -145,16 +132,18 @@ const Index = () => {
           <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-foreground">
             Craft Your Perfect <span className="text-primary">Academic CV</span>
           </h1>
-          <p>If you also want to rename your documents in college format
-          <span> </span>
-             <a 
-            href="https://prd-document-renamer-sgsits.netlify.app"
-    target="_blank"
-    rel="noopener noreferrer"
-    className="text-primary underline hover:text-primary/80">Document Renamer
-          </a>
-           </p>
-         
+          <p>
+            If you also want to rename your documents in college format
+            <span> </span>
+            <a
+              href="https://prd-document-renamer-sgsits.netlify.app"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary underline hover:text-primary/80"
+            >
+              Document Renamer
+            </a>
+          </p>
         </div>
       </section>
 
@@ -237,7 +226,7 @@ const Index = () => {
             </div>
 
             <div className="h-[82vh] overflow-y-auto">
-              <CVPreview data={currentData} type={activeTab} />
+              <CVPreview data={currentData} type={activeTab} printRef={printRef} />
             </div>
           </div>
         </div>
