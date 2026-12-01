@@ -639,11 +639,6 @@ export const TwoPagePreview = ({ data }: { data: CVData }) => {
               breadth={data.breadthCourses}
               type="2page"
             />
-            <div
-              style={{ marginTop: "4pt", fontSize: "9pt", fontStyle: "italic" }}
-            >
-              * Courses marked are ongoing in current semester
-            </div>
           </>
         )}
 
